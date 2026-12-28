@@ -192,6 +192,15 @@ const b64ToBytes = (s) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
+const sameKey = (buf, b64) => {
+  if (!buf) return false;
+  const a = new Uint8Array(buf);
+  const b = b64ToBytes(b64);
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
+
 function pushMsg(text, isErr = false) {
   const box = $('pushMsg');
   box.textContent = text;
@@ -215,67 +224,149 @@ function showDeniedHelp() {
   box.classList.remove('hidden');
 }
 
-// لو فاتح الصفحة جوّه فيسبوك أو إنستجرام، الإشعارات مش هتشتغل من هناك
 const isInAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter/i.test(navigator.userAgent);
 
-async function currentSub() {
-  if (!('serviceWorker' in navigator)) return null;
-  const reg = await navigator.serviceWorker.getRegistration('./');
-  if (!reg) return null;
-  return reg.pushManager.getSubscription();
+/* --- تشخيص حقيقي للحالة بدل التخمين من الإذن لوحده --- */
+async function pushDiagnostics() {
+  const d = {
+    swSupported: 'serviceWorker' in navigator,
+    pushSupported: 'PushManager' in window,
+    notifSupported: 'Notification' in window,
+    perm: 'Notification' in window ? Notification.permission : 'unsupported',
+    permQuery: null,
+    swScope: null,
+    swActive: false,
+    sub: null,
+    keyMatches: null,
+    serverCount: null,
+    savedOnServer: null,
+    error: null,
+  };
+
+  try {
+    const st = await navigator.permissions.query({ name: 'notifications' });
+    d.permQuery = st.state; // granted / denied / prompt — ده بيتحدّث لحظيًا
+  } catch { /* بعض المتصفحات مش بتدعمه */ }
+
+  if (d.swSupported) {
+    try {
+      const reg = (await navigator.serviceWorker.getRegistration('./')) || (await navigator.serviceWorker.getRegistration());
+      if (reg) {
+        d.swScope = reg.scope;
+        d.swActive = !!reg.active;
+        if (d.pushSupported) {
+          d.sub = await reg.pushManager.getSubscription();
+          if (d.sub) d.keyMatches = sameKey(d.sub.options && d.sub.options.applicationServerKey, VAPID_PUBLIC_KEY);
+        }
+      }
+    } catch (e) { d.error = String(e.message || e); }
+  }
+
+  try {
+    const rows = await db.getAuth('push_subscriptions?select=id,endpoint');
+    d.serverCount = rows.length;
+    d.savedOnServer = d.sub ? rows.some((r) => r.endpoint === d.sub.endpoint) : false;
+  } catch (e) { d.error = d.error || String(e.message || e); }
+
+  return d;
 }
 
-async function refreshPushState() {
+const yes = (v) => (v ? 'أيوه ✓' : 'لأ ✗');
+
+function renderPushState(d) {
   const state = $('pushState');
   const enable = $('pushEnable');
   const off = $('pushOff');
   const check = $('pushCheck');
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const reload = $('pushReload');
 
-  if (check) check.classList.add('hidden');
-  if (!supported) {
-    state.textContent = 'المتصفح ده مش بيدعم الإشعارات. جرّب كروم على أندرويد، أو على الآيفون ضيف الموقع للشاشة الرئيسية الأول.';
-    enable.classList.add('hidden');
-    off.classList.add('hidden');
+  [enable, off, check, reload].forEach((b) => b && b.classList.add('hidden'));
+
+  const permText =
+    d.permQuery === 'granted' || d.perm === 'granted'
+      ? 'مسموح ✓'
+      : d.permQuery === 'denied' || d.perm === 'denied'
+        ? 'مقفول ✗'
+        : 'لسه ما اتسألش';
+
+  const permChanged = d.permQuery === 'granted' && d.perm !== 'granted';
+
+  state.innerHTML = `
+    <span style="display:block">إذن الإشعارات في المتصفح: <b>${permText}</b></span>
+    <span style="display:block">الجهاز ده متسجل للإشعارات: <b>${yes(!!d.sub)}</b></span>
+    <span style="display:block">أجهزة مسجلة على السيرفر: <b>${d.serverCount === null ? '؟' : d.serverCount}</b></span>
+    <span style="display:block">خدمة الإشعارات في الصفحة: <b>${d.swActive ? 'شغالة ✓' : d.swScope ? 'مسجلة بس مش شغالة' : 'مش مسجلة ✗'}</b>${d.swScope ? ` <span class="small muted ltr">(${d.swScope})</span>` : ''}</span>
+  `;
+
+  if (!d.swSupported || !d.pushSupported || !d.notifSupported) {
+    state.insertAdjacentHTML('beforeend', '<span class="small muted">المتصفح ده مش بيدعم الإشعارات. جرّب كروم على أندرويد، أو على الآيفون ضيف الموقع للشاشة الرئيسية الأول.</span>');
     return;
   }
 
-  const sub = await currentSub().catch(() => null);
-  const perm = Notification.permission;
-
-  if (sub && perm === 'granted') {
-    state.textContent = 'الإشعارات مفعّلة على الجهاز ده ✓';
-    enable.classList.add('hidden');
-    off.classList.remove('hidden');
+  if (permChanged) {
+    state.insertAdjacentHTML('beforeend', '<span class="small" style="display:block;margin-top:6px">الإذن اتغيّر في المتصفح بعد ما الصفحة اتفتحت. اعمل تحديث للصفحة عشان نقراه من جديد.</span>');
+    if (reload) reload.classList.remove('hidden');
     return;
   }
 
-  // مقفولة من المتصفح: منطلبش تاني (المتصفح مش هيسأل)، بنشرح له يعمل إيه
-  if (perm === 'denied') {
-    state.textContent = 'الإشعارات مقفولة للموقع ده في المتصفح. اتبع الخطوات اللي تحت وبعدها دوس «تحقّق تاني».';
-    enable.classList.add('hidden');
-    off.classList.add('hidden');
+  if (d.perm === 'denied' || d.permQuery === 'denied') {
     if (check) check.classList.remove('hidden');
     showDeniedHelp();
     return;
   }
 
   if (isInAppBrowser()) {
-    state.textContent = 'إنت فاتح الصفحة من جوّه تطبيق (فيسبوك أو إنستجرام). الإشعارات مش بتشتغل من هناك — افتح اللوحة في كروم.';
-    enable.classList.add('hidden');
-    off.classList.add('hidden');
+    state.insertAdjacentHTML('beforeend', '<span class="small" style="display:block;margin-top:6px">إنت فاتح الصفحة من جوّه تطبيق (فيسبوك أو إنستجرام). الإشعارات مش بتشتغل من هناك — افتح اللوحة في كروم.</span>');
     return;
   }
 
-  state.textContent = 'الإشعارات مش مفعّلة على الجهاز ده لسه.';
-  enable.classList.remove('hidden');
-  off.classList.add('hidden');
+  if (d.sub && d.perm === 'granted') {
+    if (!d.savedOnServer) {
+      state.insertAdjacentHTML('beforeend', '<span class="small" style="display:block;margin-top:6px">الجهاز متسجل في المتصفح بس مش محفوظ على السيرفر — بنسجّله تاني.</span>');
+      saveSub(d.sub).then(() => refreshPushState()).catch((e) => pushMsg('مش عارف أسجّل الجهاز: ' + e.message, true));
+      return;
+    }
+    if (d.keyMatches === false) {
+      state.insertAdjacentHTML('beforeend', '<span class="small" style="display:block;margin-top:6px">تسجيل الجهاز قديم بمفتاح تاني — بنجدّده.</span>');
+      if (enable) { enable.classList.remove('hidden'); enable.textContent = 'جدّد تسجيل الجهاز'; }
+      return;
+    }
+    if (off) off.classList.remove('hidden');
+    pushMsg('الإشعارات شغالة على الجهاز ده ✓');
+    return;
+  }
+
+  if (enable) {
+    enable.classList.remove('hidden');
+    enable.textContent = d.perm === 'granted' ? 'سجّل الجهاز ده للإشعارات' : 'شغّل إشعارات الأوردرات';
+  }
+}
+
+async function refreshPushState() {
+  try {
+    const d = await pushDiagnostics();
+    renderPushState(d);
+  } catch (e) {
+    $('pushState').textContent = 'مش عارف أقرا حالة الإشعارات: ' + (e.message || e);
+  }
+}
+
+async function saveSub(sub) {
+  const j = sub.toJSON();
+  await upsert('push_subscriptions', {
+    endpoint: j.endpoint,
+    p256dh: j.keys.p256dh,
+    auth: j.keys.auth,
+    ua: navigator.userAgent.slice(0, 180),
+  }, 'endpoint');
 }
 
 async function enablePush() {
   const btn = $('pushEnable');
-  // لو مقفولة خلاص: مفيش سؤال هيتعرض تاني، فبنوريه الخطوات بدل ما يفضل يحاول
-  if ('Notification' in window && Notification.permission === 'denied') {
+  const d = await pushDiagnostics().catch(() => null);
+
+  // مقفولة خلاص: مفيش سؤال هيتعرض تاني، فبنوريه الخطوات
+  if (d && (d.perm === 'denied' || d.permQuery === 'denied')) {
     showDeniedHelp();
     await refreshPushState();
     return;
@@ -284,36 +375,41 @@ async function enablePush() {
     pushMsg('افتح اللوحة في كروم. المتصفح الداخلي لفيسبوك وإنستجرام مش بيدعم الإشعارات.', true);
     return;
   }
+  if (d && d.permQuery === 'granted' && d.perm !== 'granted') {
+    pushMsg('الإذن اتغيّر في المتصفح — اعمل تحديث للصفحة الأول.', true);
+    return;
+  }
+
   btn.disabled = true;
   btn.textContent = 'بنجهّز…';
   try {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      throw new Error('المتصفح ده مش بيدعم الإشعارات');
+    // الإذن مسموح خلاص؟ منسألش تاني، بنروح على التسجيل مباشرة
+    if (!(d && d.perm === 'granted')) {
+      const perm = await Notification.requestPermission();
+      if (perm === 'denied') {
+        showDeniedHelp();
+        await refreshPushState();
+        return;
+      }
+      if (perm !== 'granted') throw new Error('لازم توافق على الإشعارات من رسالة المتصفح');
     }
-    const perm = await Notification.requestPermission();
-    if (perm === 'denied') {
-      showDeniedHelp();
-      await refreshPushState();
-      return;
-    }
-    if (perm !== 'granted') throw new Error('لازم توافق على الإشعارات من رسالة المتصفح');
 
     const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
     await navigator.serviceWorker.ready;
+
     let sub = await reg.pushManager.getSubscription();
+    // تسجيل قديم بمفتاح تاني (أو مش متسجل) — بنعمله من الأول
+    if (sub && !sameKey(sub.options && sub.options.applicationServerKey, VAPID_PUBLIC_KEY)) {
+      await sub.unsubscribe().catch(() => {});
+      sub = null;
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY),
       });
     }
-    const j = sub.toJSON();
-    await upsert('push_subscriptions', {
-      endpoint: j.endpoint,
-      p256dh: j.keys.p256dh,
-      auth: j.keys.auth,
-      ua: navigator.userAgent.slice(0, 180),
-    }, 'endpoint');
+    await saveSub(sub);
     pushMsg('تمام — الإشعارات شغالة على الجهاز ده.');
     await refreshPushState();
   } catch (e) {
@@ -326,7 +422,8 @@ async function enablePush() {
 }
 
 async function disablePush() {
-  const sub = await currentSub();
+  const d = await pushDiagnostics().catch(() => null);
+  const sub = d && d.sub;
   if (sub) {
     await db.remove(`push_subscriptions?endpoint=eq.${encodeURIComponent(sub.endpoint)}`).catch(() => {});
     await sub.unsubscribe().catch(() => {});
@@ -364,6 +461,7 @@ if ($('pushEnable')) {
   $('pushTest').addEventListener('click', sendTestPush);
   $('pushOff').addEventListener('click', disablePush);
   if ($('pushCheck')) $('pushCheck').addEventListener('click', refreshPushState);
+  if ($('pushReload')) $('pushReload').addEventListener('click', () => location.reload());
   refreshPushState();
 }
 
