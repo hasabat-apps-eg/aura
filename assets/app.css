@@ -214,18 +214,20 @@ section { padding: 54px 0; }
 
 /* ---------- صفحة المنتج ---------- */
 .product-layout { display: grid; gap: 28px; }
+.product-layout > * { min-width: 0; }
 @media (min-width: 780px) { .product-layout { grid-template-columns: 1.08fr 1fr; gap: 52px; align-items: start; } }
 /* المعرض كتلة واحدة: بلاطة الصورة والصور الصغيرة جوّه نفس الإطار،
    وبنفس نسبة كروت الشبكة (مربّع على خلفية بيج) — بس مقيّد بارتفاع الشاشة
    عشان الاسم والسعر وزرار الطلب يبانوا معاه من غير تمرير. */
 .gallery {
+  width: 100%;
   max-width: min(100%, clamp(210px, 40vh, 360px));
   margin: 0 auto; background: var(--white); border: 1px solid var(--line);
   padding: 10px; box-shadow: var(--shadow);
 }
 .gallery-main { background: var(--beige-2); aspect-ratio: 1 / 1; overflow: hidden; }
 .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
-.thumbs { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; }
+.thumbs { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; max-width: 100%; }
 .thumbs button {
   border: 1px solid transparent; padding: 0; background: none;
   width: 46px; height: 46px; flex: 0 0 auto; overflow: hidden; cursor: pointer;
