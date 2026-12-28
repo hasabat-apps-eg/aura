@@ -8,7 +8,7 @@ export const BUCKET = 'product-images';
 export const BRAND = {
   name: 'AURA',
   // السطر التعريفي بالبراند زي ما صاحب البراند كتبه
-  line: 'watches, Accessories, bags & wallet',
+  line: 'watches, glasses, shoes, accessories, bags & wallet',
   tagline: 'ساعات AURA',
   instagram: 'https://instagram.com/aura_ah4',
   instagramHandle: '@aura_ah4',
@@ -42,7 +42,10 @@ export function applySettings(map) {
 
 // الأقسام: الترتيب هنا هو ترتيب ظهورها
 export const CATEGORIES = [
-  { key: 'watches', label: 'ساعات' },
+  { key: 'watches-men', label: 'ساعات رجالي' },
+  { key: 'watches-women', label: 'ساعات حريمي' },
+  { key: 'shoes', label: 'شوزات' },
+  { key: 'glasses', label: 'نظارات' },
   { key: 'accessories', label: 'إكسسوارات' },
   { key: 'bags', label: 'شنط' },
   { key: 'wallets', label: 'محافظ' },

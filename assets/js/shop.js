@@ -1,9 +1,9 @@
-import { db, loadSettings } from './api.js?v=4';
-import { BRAND, CATEGORIES, catLabel } from './config.js?v=4';
+import { db, loadSettings } from './api.js?v=5';
+import { BRAND, CATEGORIES, catLabel } from './config.js?v=5';
 import {
   paintChrome, esc, money, firstImage, discountPct, productQuery,
   waLink, toast,
-} from './ui.js?v=4';
+} from './ui.js?v=5';
 
 function paintContacts() {
   document.getElementById('contacts').innerHTML = `
@@ -21,12 +21,40 @@ function paintContacts() {
 paintChrome('shop');
 paintContacts();
 // الإعدادات بتوصل بعد أول رسم — بنعيد الرسم بيها عشان الأرقام والجملة يبقوا محدّثين
-loadSettings().then(() => { paintChrome('shop'); paintContacts(); orderChips(); });
+paintBrandLine();
+loadSettings().then(() => { paintChrome('shop'); paintContacts(); paintBrandLine(); renderChips(); });
 
 const grid = document.getElementById('grid');
 const chips = document.getElementById('chips');
+const catsEl = document.getElementById('cats');
+const brandEl = document.getElementById('brandline');
 let all = [];
 let current = '';
+
+// السطر التعريفي بالبراند بييجي من الإعدادات
+function paintBrandLine() {
+  if (brandEl) brandEl.textContent = BRAND.line;
+}
+
+// الأقسام اللي فيها منتجات ظاهرة بس — القسم الفاضي مش بيظهر للزوار
+function availableCats() {
+  const have = new Set(all.map((p) => p.category));
+  return CATEGORIES.filter((c) => have.has(c.key));
+}
+
+function renderChips() {
+  const cats = availableCats();
+  chips.innerHTML =
+    `<button class="chip${current === '' ? ' on' : ''}" type="button" data-cat="">الكل</button>` +
+    cats
+      .map((c) => `<button class="chip${current === c.key ? ' on' : ''}" type="button" data-cat="${esc(c.key)}">${esc(c.label)}</button>`)
+      .join('');
+  if (catsEl) {
+    catsEl.innerHTML = cats
+      .map((c) => `<a href="#products" data-jump="${esc(c.key)}">${esc(c.label)}</a>`)
+      .join('');
+  }
+}
 
 function cardHTML(p) {
   const off = discountPct(p);
@@ -49,6 +77,7 @@ function cardHTML(p) {
 }
 
 function render() {
+  if (current && !all.some((p) => p.category === current)) current = '';
   const rows = current ? all.filter((p) => p.category === current) : all;
   if (!rows.length) {
     grid.innerHTML = `<div class="notice">مفيش حاجة في القسم ده دلوقتي. <a href="#" data-reset>شوف كل حاجة</a></div>`;
@@ -58,23 +87,12 @@ function render() {
     grid.innerHTML = rows.map(cardHTML).join('');
   }
   document.getElementById('count').textContent = `${rows.length} حاجة`;
-  chips.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', (b.dataset.cat || '') === current));
+  renderChips();
 }
 
 function select(cat) {
   current = cat;
   render();
-}
-
-// ترتيب الأقسام زي ما صاحب المتجر رتّبها من اللوحة
-function orderChips() {
-  const all = [...chips.querySelectorAll('.chip')];
-  const first = all.find((c) => !c.dataset.cat);
-  const rest = all.filter((c) => c.dataset.cat);
-  const order = CATEGORIES.map((c) => c.key);
-  rest.sort((a, b) => order.indexOf(a.dataset.cat) - order.indexOf(b.dataset.cat));
-  if (first) chips.appendChild(first);
-  rest.forEach((c) => chips.appendChild(c));
 }
 
 chips.addEventListener('click', (e) => {
@@ -83,10 +101,16 @@ chips.addEventListener('click', (e) => {
   select(b.dataset.cat || '');
 });
 
-// روابط الأقسام في الهيرو
-document.querySelectorAll('[data-jump]').forEach((a) =>
-  a.addEventListener('click', () => select(a.dataset.jump))
-);
+// روابط الأقسام في الهيرو (بتتبني مع الشرائح، فالحدث على الحاوية)
+if (catsEl) {
+  catsEl.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-jump]');
+    if (!a) return;
+    e.preventDefault();
+    select(a.dataset.jump);
+    document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
 
 // اختيار القسم من اللينك (?cat=bags)
 const fromUrl = new URLSearchParams(location.search).get('cat');

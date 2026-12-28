@@ -1,6 +1,6 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=4';
-import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=4';
-import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=4';
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=5';
+import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=5';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const loginBox = $('login');
@@ -361,7 +361,7 @@ function openEditor(p) {
       <div class="field">
         <label>القسم</label>
         <select id="f_cat">
-          ${CATEGORIES.map((c) => `<option value="${c.key}" ${(p?.category || 'watches') === c.key ? 'selected' : ''}>${c.label}</option>`).join('')}
+          ${CATEGORIES.map((c) => `<option value="${c.key}" ${(p?.category || CATEGORIES[0].key) === c.key ? 'selected' : ''}>${c.label}</option>`).join('')}
         </select>
       </div>
       <div class="field">
