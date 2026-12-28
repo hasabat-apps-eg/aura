@@ -27,13 +27,13 @@ loadSettings().then(() => { paintChrome('shop'); paintContacts(); paintBrandLine
 const grid = document.getElementById('grid');
 const chips = document.getElementById('chips');
 const catsEl = document.getElementById('cats');
-const brandEl = document.getElementById('brandline');
 let all = [];
 let current = '';
 
 // السطر التعريفي بالبراند بييجي من الإعدادات
 function paintBrandLine() {
-  if (brandEl) brandEl.textContent = BRAND.line;
+  const el = document.getElementById('brandline');
+  if (el) el.textContent = BRAND.line;
 }
 
 // الأقسام اللي فيها منتجات ظاهرة بس — القسم الفاضي مش بيظهر للزوار

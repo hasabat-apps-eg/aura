@@ -217,12 +217,15 @@ section { padding: 54px 0; }
 @media (min-width: 780px) { .product-layout { grid-template-columns: 1.08fr 1fr; gap: 52px; align-items: start; } }
 .gallery-main {
   background: var(--beige-2); aspect-ratio: 1 / 1; overflow: hidden; box-shadow: var(--shadow-lg);
+  /* الصورة مش بتاخد الشاشة كلها — الاسم والسعر وزرار الطلب لازم يبانوا معاها */
+  max-width: min(100%, 38vh); margin-inline: auto;
 }
+@media (min-width: 780px) { .gallery-main { max-width: min(100%, 58vh); } }
 .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
-.thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+.thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
 .thumbs button {
   border: 1px solid transparent; padding: 0; background: none;
-  width: 62px; height: 62px; flex: 0 0 auto; overflow: hidden; cursor: pointer;
+  width: 56px; height: 56px; flex: 0 0 auto; overflow: hidden; cursor: pointer;
   transition: border-color .35s var(--ease);
 }
 .thumbs button.on { border-color: var(--teal); }
