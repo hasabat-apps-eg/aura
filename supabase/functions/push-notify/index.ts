@@ -1,7 +1,7 @@
 // إشعار ويب لصاحب المتجر لما طلب جديد ينزل.
 // المفاتيح من أسرار المشروع: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT
 // لو الأسرار ناقصة: بترجع ok من غير ما تبعت، والطلب محفوظ عادي.
-import * as webpush from "jsr:@negrel/webpush@0.5.0";
+import webpush from "npm:web-push@3.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -9,22 +9,6 @@ const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
 const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:owner@aura.store";
 const PANEL_URL = Deno.env.get("PANEL_URL") ?? "https://hasabat-apps-eg.github.io/aura/admin.html";
-
-const b64uToBytes = (v: string) =>
-  Uint8Array.from(atob(v.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const bytesToB64u = (b: Uint8Array) =>
-  btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
-// مفاتيح VAPID بتتخزن نص (base64url) وبتتحوّل هنا لصيغة JWK اللي المكتبة بتفهمها
-function vapidJwks(pub: string, priv: string) {
-  const p = b64uToBytes(pub);
-  const x = bytesToB64u(p.slice(1, 33));
-  const y = bytesToB64u(p.slice(33, 65));
-  return {
-    publicKey: { kty: "EC", crv: "P-256", x, y, ext: true },
-    privateKey: { kty: "EC", crv: "P-256", x, y, d: priv, ext: true },
-  };
-}
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const money = (n: number) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -52,13 +36,7 @@ Deno.serve(async (req) => {
 
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ ok: true, skipped: "vapid_not_configured" });
 
-  let appServer: webpush.ApplicationServer;
-  try {
-    const vapidKeys = await webpush.importVapidKeys(vapidJwks(VAPID_PUBLIC, VAPID_PRIVATE), { extractable: false });
-    appServer = await webpush.ApplicationServer.new({ contactInformation: VAPID_SUBJECT, vapidKeys });
-  } catch (e) {
-    return json({ ok: false, error: "vapid_invalid: " + String((e as Error)?.message ?? e) }, 500);
-  }
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
 
   let payload: Record<string, unknown>;
   let orderId: string | null = null;
@@ -92,18 +70,20 @@ Deno.serve(async (req) => {
 
   for (const s of subs ?? []) {
     try {
-      const subscriber = appServer.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } });
-      await subscriber.pushTextMessage(JSON.stringify(payload), { ttl: 3600, urgency: webpush.Urgency.High });
+      await webpush.sendNotification(
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        JSON.stringify(payload),
+      );
       sent++;
     } catch (e) {
+      const code = (e as any)?.statusCode;
       // الاشتراك الميت (الجهاز شال الإشعارات أو غيّر المتصفح) بنمسحه ونكمل
-      const gone = typeof (e as any)?.isGone === "function" ? (e as any).isGone() : false;
-      if (gone) {
+      if (code === 404 || code === 410) {
         try { await rest(`push_subscriptions?id=eq.${s.id}`, { method: "DELETE" }); pruned++; }
         catch { failed++; }
       } else {
         failed++;
-        console.error("push failed", String((e as Error)?.message ?? e));
+        console.error("push failed", code, (e as Error)?.message);
       }
     }
   }
