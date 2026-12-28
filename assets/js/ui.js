@@ -62,7 +62,7 @@ export function headerHTML(active = '') {
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="./index.html" aria-label="${BRAND.name}">
-        <img src="./assets/img/logo.webp" alt="${BRAND.name}" width="120" height="34">
+        <img src="./assets/img/logo.webp?v=2" alt="${BRAND.name}" width="120" height="34">
       </a>
       <nav>
         <a href="./index.html#products" class="${active === 'shop' ? 'on' : ''}">المتجر</a>
