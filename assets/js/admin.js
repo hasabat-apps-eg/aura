@@ -199,6 +199,25 @@ function pushMsg(text, isErr = false) {
   box.classList.remove('hidden');
 }
 
+// شرح واضح بدل ما يقف عاجز: إزاي يسمح بالإشعارات من كروم على أندرويد
+function showDeniedHelp() {
+  const box = $('pushMsg');
+  box.innerHTML = `
+    <b>الإشعارات مقفولة للموقع ده في المتصفح — مش هيظهرلك سؤال تاني لوحده.</b>
+    <ol style="margin:10px 0 6px;padding-inline-start:20px;line-height:2">
+      <li>اتأكد إنك فاتح الصفحة في <b>كروم</b>. لو جيت من لينك في فيسبوك أو إنستجرام، دوس <b>«افتح في المتصفح»</b> الأول.</li>
+      <li>دوس على <b>الأيقونة اللي جنب شريط العنوان</b> (علامة القفل أو علامة الإعدادات).</li>
+      <li>اختار <b>الأذونات</b> ← <b>الإشعارات</b> ← <b>السماح</b>.</li>
+      <li>اعمل <b>تحديث للصفحة</b>، وبعدها دوس <b>«شغّل إشعارات الأوردرات»</b> تاني.</li>
+    </ol>
+    <span class="small">على الآيفون: لازم تضيف الموقع للشاشة الرئيسية من سفاري الأول، وتفتحه من الأيقونة.</span>`;
+  box.classList.remove('err');
+  box.classList.remove('hidden');
+}
+
+// لو فاتح الصفحة جوّه فيسبوك أو إنستجرام، الإشعارات مش هتشتغل من هناك
+const isInAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter/i.test(navigator.userAgent);
+
 async function currentSub() {
   if (!('serviceWorker' in navigator)) return null;
   const reg = await navigator.serviceWorker.getRegistration('./');
@@ -210,31 +229,61 @@ async function refreshPushState() {
   const state = $('pushState');
   const enable = $('pushEnable');
   const off = $('pushOff');
+  const check = $('pushCheck');
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+  if (check) check.classList.add('hidden');
   if (!supported) {
-    state.textContent = 'المتصفح ده مش بيدعم الإشعارات. جرّب كروم على أندرويد أو أضف الموقع للشاشة الرئيسية على الآيفون.';
-    enable.disabled = true;
+    state.textContent = 'المتصفح ده مش بيدعم الإشعارات. جرّب كروم على أندرويد، أو على الآيفون ضيف الموقع للشاشة الرئيسية الأول.';
+    enable.classList.add('hidden');
+    off.classList.add('hidden');
     return;
   }
+
   const sub = await currentSub().catch(() => null);
   const perm = Notification.permission;
+
   if (sub && perm === 'granted') {
     state.textContent = 'الإشعارات مفعّلة على الجهاز ده ✓';
     enable.classList.add('hidden');
     off.classList.remove('hidden');
-  } else if (perm === 'denied') {
-    state.textContent = 'الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.';
+    return;
+  }
+
+  // مقفولة من المتصفح: منطلبش تاني (المتصفح مش هيسأل)، بنشرح له يعمل إيه
+  if (perm === 'denied') {
+    state.textContent = 'الإشعارات مقفولة للموقع ده في المتصفح. اتبع الخطوات اللي تحت وبعدها دوس «تحقّق تاني».';
     enable.classList.add('hidden');
     off.classList.add('hidden');
-  } else {
-    state.textContent = 'الإشعارات مش مفعّلة على الجهاز ده لسه.';
-    enable.classList.remove('hidden');
-    off.classList.add('hidden');
+    if (check) check.classList.remove('hidden');
+    showDeniedHelp();
+    return;
   }
+
+  if (isInAppBrowser()) {
+    state.textContent = 'إنت فاتح الصفحة من جوّه تطبيق (فيسبوك أو إنستجرام). الإشعارات مش بتشتغل من هناك — افتح اللوحة في كروم.';
+    enable.classList.add('hidden');
+    off.classList.add('hidden');
+    return;
+  }
+
+  state.textContent = 'الإشعارات مش مفعّلة على الجهاز ده لسه.';
+  enable.classList.remove('hidden');
+  off.classList.add('hidden');
 }
 
 async function enablePush() {
   const btn = $('pushEnable');
+  // لو مقفولة خلاص: مفيش سؤال هيتعرض تاني، فبنوريه الخطوات بدل ما يفضل يحاول
+  if ('Notification' in window && Notification.permission === 'denied') {
+    showDeniedHelp();
+    await refreshPushState();
+    return;
+  }
+  if (isInAppBrowser()) {
+    pushMsg('افتح اللوحة في كروم. المتصفح الداخلي لفيسبوك وإنستجرام مش بيدعم الإشعارات.', true);
+    return;
+  }
   btn.disabled = true;
   btn.textContent = 'بنجهّز…';
   try {
@@ -242,6 +291,11 @@ async function enablePush() {
       throw new Error('المتصفح ده مش بيدعم الإشعارات');
     }
     const perm = await Notification.requestPermission();
+    if (perm === 'denied') {
+      showDeniedHelp();
+      await refreshPushState();
+      return;
+    }
     if (perm !== 'granted') throw new Error('لازم توافق على الإشعارات من رسالة المتصفح');
 
     const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
@@ -309,6 +363,7 @@ if ($('pushEnable')) {
   $('pushEnable').addEventListener('click', enablePush);
   $('pushTest').addEventListener('click', sendTestPush);
   $('pushOff').addEventListener('click', disablePush);
+  if ($('pushCheck')) $('pushCheck').addEventListener('click', refreshPushState);
   refreshPushState();
 }
 
