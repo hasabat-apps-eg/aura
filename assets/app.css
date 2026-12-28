@@ -447,3 +447,19 @@ select.status-sel { padding: 8px 12px; font-size: 13px; width: auto; }
 .skeleton { background: linear-gradient(90deg, var(--beige-2), #faf8f4, var(--beige-2)); background-size: 200% 100%; animation: sk 2s infinite; }
 @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .card-skel { height: 260px; }
+
+/* شاشات قصيرة (موبايل صغير أو براوزر واخد مساحة): كل حاجة تصغر شوية
+   عشان الصورة والاسم والسعر وزرار الطلب يبانوا مع بعض من غير تمرير. */
+.product-main { padding-top: 20px; }
+@media (max-height: 730px) {
+  .product-main { padding-top: 8px; }
+  .product-main > .small { font-size: 12px; }
+  .gallery { padding: 8px; max-width: min(100%, clamp(170px, 30vh, 340px)); }
+  .gallery .thumbs { margin-top: 6px; }
+  .gallery .thumbs button { width: 40px; height: 40px; }
+  .p-title { font-size: 18px; margin: 2px 0 4px; }
+  .p-price { margin: 6px 0 10px; }
+  .p-price .price { font-size: 22px; }
+  .buy-row { margin: 10px 0 8px; }
+  .qty button { height: 42px; }
+}
