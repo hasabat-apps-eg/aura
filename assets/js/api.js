@@ -200,3 +200,46 @@ function shrink(file, maxSide = 1280, quality = 0.82) {
     img.src = url;
   });
 }
+
+/* ---------- استعادة كلمة السر ---------- */
+// بيطلب من Supabase يبعت إيميل فيه لينك إعادة تعيين على العنوان اللي المالك بيدخله.
+export async function requestRecovery(email, redirectTo) {
+  const body = { email: String(email || '').trim() };
+  if (redirectTo) body.redirect_to = redirectTo;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (r.status === 429) throw new Error('طلبات كتير على نفس الإيميل — استنى شوية وجرب تاني');
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(d.msg || d.error_description || 'مش عارف أبعت الإيميل دلوقتي');
+  }
+  return true;
+}
+
+// بيستخدم التوكن اللي جاي في لينك الإيميل (مش الجلسة المحفوظة) لتغيير كلمة السر.
+export async function setPasswordWithToken(accessToken, password) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: 'PUT',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = d.msg || d.error_description || d.message || '';
+    if (/expired|invalid/i.test(msg)) throw new Error('اللينك انتهت صلاحيته — اطلب لينك جديد');
+    throw new Error(msg || 'مش عارف أحفظ كلمة السر الجديدة');
+  }
+  return d;
+}
+
+export function emailFromToken(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.email || '';
+  } catch {
+    return '';
+  }
+}

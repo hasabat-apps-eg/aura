@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#062730">
 <link rel="icon" href="./assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="./assets/app.css?v=5">
+<link rel="stylesheet" href="./assets/app.css?v=6">
 </head>
 <body class="admin-shell">
 
@@ -31,6 +31,36 @@
       </div>
       <div id="loginErr" class="notice err hidden"></div>
       <button class="btn wide" id="loginBtn" type="submit">دخول</button>
+      <div class="center" style="margin-top:14px">
+        <button class="link-x" id="forgotBtn" type="button">نسيت كلمة السر؟</button>
+      </div>
+    </form>
+
+    <!-- طلب لينك استعادة -->
+    <form id="forgotForm" class="hidden" novalidate style="margin-top:18px;border-top:1px solid var(--line-2);padding-top:18px">
+      <p class="small muted" style="margin-top:0">اكتب إيميل الحساب، وهنبعتلك لينك تغيّر منه كلمة السر.</p>
+      <div class="field">
+        <label for="femail">إيميل الحساب</label>
+        <input id="femail" type="email" dir="ltr" autocomplete="username" required>
+      </div>
+      <div id="forgotMsg" class="notice hidden"></div>
+      <button class="btn wide" id="forgotSubmit" type="submit">ابعت اللينك</button>
+      <div class="center" style="margin-top:12px"><button class="link-x" id="backToLogin" type="button">رجوع للدخول</button></div>
+    </form>
+
+    <!-- تعيين كلمة سر جديدة من لينك الإيميل -->
+    <form id="resetForm" class="hidden" novalidate style="margin-top:18px;border-top:1px solid var(--line-2);padding-top:18px">
+      <p class="small muted" style="margin-top:0">اختار كلمة سر جديدة لحسابك.</p>
+      <div class="field">
+        <label for="rp1">كلمة السر الجديدة</label>
+        <input id="rp1" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="field">
+        <label for="rp2">تأكيد كلمة السر</label>
+        <input id="rp2" type="password" dir="ltr" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div id="resetMsg" class="notice hidden"></div>
+      <button class="btn wide" id="resetSubmit" type="submit">حفظ كلمة السر والدخول</button>
     </form>
     <p class="small muted center" style="margin-top:14px"><a href="./index.html">← رجوع للمتجر</a></p>
   </div>

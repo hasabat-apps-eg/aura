@@ -1,4 +1,4 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl } from './api.js';
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken } from './api.js';
 import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js';
 import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js';
 
@@ -407,3 +407,109 @@ $('passForm').addEventListener('submit', async (e) => {
 
 /* ================= بدء ================= */
 boot();
+
+/* ================= استعادة كلمة السر ================= */
+const forgotForm = $('forgotForm');
+const resetForm = $('resetForm');
+const loginForm = $('loginForm');
+
+$('forgotBtn').addEventListener('click', () => {
+  loginForm.classList.add('hidden');
+  forgotForm.classList.remove('hidden');
+  $('femail').focus();
+});
+
+$('backToLogin').addEventListener('click', () => {
+  forgotForm.classList.add('hidden');
+  resetForm.classList.add('hidden');
+  loginForm.classList.remove('hidden');
+});
+
+forgotForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('forgotMsg');
+  const btn = $('forgotSubmit');
+  const email = $('femail').value.trim();
+  msg.className = 'notice hidden';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    msg.textContent = 'اكتب إيميل صح';
+    msg.className = 'notice err';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'بنبعت…';
+  try {
+    const redirect = location.origin + location.pathname;
+    await requestRecovery(email, redirect);
+    msg.textContent = 'لو الإيميل ده عليه حساب، وصلك لينك فيه كلمة سر جديدة. بص في الوارد والسبام كمان.';
+    msg.className = 'notice ok';
+  } catch (ex) {
+    msg.textContent = ex.message;
+    msg.className = 'notice err';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'ابعت اللينك';
+  }
+});
+
+function recoveryTokenFromHash() {
+  const h = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+  const p = new URLSearchParams(h);
+  if (p.get('type') !== 'recovery') return '';
+  return p.get('access_token') || '';
+}
+
+const recoveryToken = recoveryTokenFromHash();
+
+if (recoveryToken) {
+  loginBox.classList.remove('hidden');
+  app.classList.add('hidden');
+  loginForm.classList.add('hidden');
+  forgotForm.classList.add('hidden');
+  resetForm.classList.remove('hidden');
+  history.replaceState(null, '', location.pathname + location.search);
+
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('resetMsg');
+    msg.className = 'notice hidden';
+    const a = $('rp1').value;
+    const b = $('rp2').value;
+    if (a.length < 6) {
+      msg.textContent = 'كلمة السر لازم ٦ حروف على الأقل';
+      msg.className = 'notice err';
+      return;
+    }
+    if (a !== b) {
+      msg.textContent = 'كلمتين السر مش زي بعض';
+      msg.className = 'notice err';
+      return;
+    }
+    const btn = $('resetSubmit');
+    btn.disabled = true;
+    btn.textContent = 'بنحفظ…';
+    try {
+      await setPasswordWithToken(recoveryToken, a);
+      const email = emailFromToken(recoveryToken);
+      msg.textContent = 'اتغيرت كلمة السر. بندخّلك…';
+      msg.className = 'notice ok';
+      if (email) {
+        try {
+          await signIn(email, a);
+          location.replace(location.pathname);
+          return;
+        } catch {}
+      }
+      resetForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      $('email').value = email;
+      $('loginErr').textContent = 'كلمة السر اتغيرت — ادخل بيها.';
+      $('loginErr').className = 'notice ok';
+    } catch (ex) {
+      msg.textContent = ex.message;
+      msg.className = 'notice err';
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة السر والدخول';
+    }
+  });
+}
