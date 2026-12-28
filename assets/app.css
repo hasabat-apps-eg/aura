@@ -110,9 +110,9 @@ p { margin: 0 0 1em; }
 @media (max-width: 420px) { .hero .plate { padding: 22px 26px; } }
 .brandline {
   font-family: var(--font);
-  font-size: clamp(15px, 3.6vw, 21px);
+  font-size: clamp(12.5px, 3.3vw, 21px);
   font-variant: small-caps;
-  letter-spacing: .16em;
+  letter-spacing: .11em;
   font-weight: 500;
   margin: 30px 0 14px;
   color: #e9e2d6;
