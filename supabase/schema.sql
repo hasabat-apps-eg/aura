@@ -250,3 +250,15 @@ values
   ('a3333333-3333-4333-8333-333333333333', '33333333-3333-4333-8333-333333333333', 'sample/smart.png', 1),
   ('a4444444-4444-4444-8444-444444444444', '44444444-4444-4444-8444-444444444444', 'sample/silver.png', 1)
 on conflict (id) do nothing;
+
+-- ---------- الصلاحيات (الجدول الجديد في Supabase مش بياخد grants أوتوماتيك) ----------
+grant usage on schema public to anon, authenticated;
+
+grant select on public.products to anon;
+grant select on public.product_images to anon;
+
+grant select, insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.product_images to authenticated;
+grant select on public.admins to authenticated;
+grant select, update on public.orders to authenticated;
+grant select on public.order_items to authenticated;
