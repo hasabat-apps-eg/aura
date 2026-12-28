@@ -283,7 +283,11 @@ function openEditor(p) {
       <div class="field">
         <label>الصور <span class="hint">— تختار أكتر من صورة مرة واحدة</span></label>
         <div class="thumb-grid" id="thumbs"></div>
-        <input id="f_files" type="file" accept="image/*" multiple style="margin-top:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <label class="btn sm ghost" for="f_files" style="cursor:pointer">اختار صور من الجهاز</label>
+          <span class="small muted" id="filesNote">مفيش صور مختارة</span>
+          <input id="f_files" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+        </div>
         <div class="small muted">الصور بتتصغّر أوتوماتيك قبل الرفع عشان الموقع يفضل سريع.</div>
       </div>
 
@@ -305,6 +309,12 @@ function openEditor(p) {
 function paintThumbs(modal) {
   const box = modal.querySelector('#thumbs');
   const files = Array.from(modal.querySelector('#f_files').files || []);
+  const note = modal.querySelector('#filesNote');
+  if (note) {
+    note.textContent = files.length
+      ? `${files.length} ${files.length === 1 ? 'صورة جاهزة' : 'صور جاهزة'} للرفع`
+      : 'مفيش صور مختارة';
+  }
   box.innerHTML =
     editing.keep
       .map(
