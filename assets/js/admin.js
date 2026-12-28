@@ -311,6 +311,7 @@ function renderPushState(d) {
 
   if (d.perm === 'denied' || d.permQuery === 'denied') {
     if (check) check.classList.remove('hidden');
+    if (reload) reload.classList.remove('hidden');
     showDeniedHelp();
     return;
   }
@@ -414,6 +415,13 @@ async function enablePush() {
     await refreshPushState();
   } catch (e) {
     const msg = String(e.message || e);
+    if (/permission denied|not allowed|Registration failed/i.test(msg)) {
+      // المتصفح نفسه رافض التسجيل — بنوريه الخطوات مش رسالة إنجليزي
+      pushMsg('المتصفح رفض تسجيل الإشعارات للجهاز ده.', true);
+      showDeniedHelp();
+      await refreshPushState();
+      return;
+    }
     pushMsg(/duplicate|conflict/i.test(msg) ? 'الجهاز ده متسجل بالفعل.' : 'مش عارف أفعّل الإشعارات: ' + msg, true);
   } finally {
     btn.disabled = false;
