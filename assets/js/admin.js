@@ -1,6 +1,6 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=5';
-import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=5';
-import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=5';
+import { db, upsert, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=6';
+import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel, VAPID_PUBLIC_KEY, PUSH_FN_URL } from './config.js?v=6';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const loginBox = $('login');
@@ -185,6 +185,133 @@ $('setForm').addEventListener('submit', async (e) => {
   }
 });
 
+/* ================= إشعارات الأوردرات ================= */
+const b64ToBytes = (s) => {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+};
+
+function pushMsg(text, isErr = false) {
+  const box = $('pushMsg');
+  box.textContent = text;
+  box.classList.toggle('err', isErr);
+  box.classList.remove('hidden');
+}
+
+async function currentSub() {
+  if (!('serviceWorker' in navigator)) return null;
+  const reg = await navigator.serviceWorker.getRegistration('./');
+  if (!reg) return null;
+  return reg.pushManager.getSubscription();
+}
+
+async function refreshPushState() {
+  const state = $('pushState');
+  const enable = $('pushEnable');
+  const off = $('pushOff');
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if (!supported) {
+    state.textContent = 'المتصفح ده مش بيدعم الإشعارات. جرّب كروم على أندرويد أو أضف الموقع للشاشة الرئيسية على الآيفون.';
+    enable.disabled = true;
+    return;
+  }
+  const sub = await currentSub().catch(() => null);
+  const perm = Notification.permission;
+  if (sub && perm === 'granted') {
+    state.textContent = 'الإشعارات مفعّلة على الجهاز ده ✓';
+    enable.classList.add('hidden');
+    off.classList.remove('hidden');
+  } else if (perm === 'denied') {
+    state.textContent = 'الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.';
+    enable.classList.add('hidden');
+    off.classList.add('hidden');
+  } else {
+    state.textContent = 'الإشعارات مش مفعّلة على الجهاز ده لسه.';
+    enable.classList.remove('hidden');
+    off.classList.add('hidden');
+  }
+}
+
+async function enablePush() {
+  const btn = $('pushEnable');
+  btn.disabled = true;
+  btn.textContent = 'بنجهّز…';
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      throw new Error('المتصفح ده مش بيدعم الإشعارات');
+    }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('لازم توافق على الإشعارات من رسالة المتصفح');
+
+    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY),
+      });
+    }
+    const j = sub.toJSON();
+    await upsert('push_subscriptions', {
+      endpoint: j.endpoint,
+      p256dh: j.keys.p256dh,
+      auth: j.keys.auth,
+      ua: navigator.userAgent.slice(0, 180),
+    }, 'endpoint');
+    pushMsg('تمام — الإشعارات شغالة على الجهاز ده.');
+    await refreshPushState();
+  } catch (e) {
+    const msg = String(e.message || e);
+    pushMsg(/duplicate|conflict/i.test(msg) ? 'الجهاز ده متسجل بالفعل.' : 'مش عارف أفعّل الإشعارات: ' + msg, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'شغّل إشعارات الأوردرات';
+  }
+}
+
+async function disablePush() {
+  const sub = await currentSub();
+  if (sub) {
+    await db.remove(`push_subscriptions?endpoint=eq.${encodeURIComponent(sub.endpoint)}`).catch(() => {});
+    await sub.unsubscribe().catch(() => {});
+  }
+  pushMsg('اتقفلت الإشعارات على الجهاز ده.');
+  await refreshPushState();
+}
+
+async function sendTestPush() {
+  const btn = $('pushTest');
+  btn.disabled = true;
+  btn.textContent = 'بنبعت…';
+  try {
+    const s = getSession();
+    const r = await fetch(PUSH_FN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s ? s.access_token : '') },
+      body: JSON.stringify({ test: true }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d.skipped === 'vapid_not_configured') pushMsg('الإشعارات لسه مش متظبطة على السيرفر (مفاتيح VAPID).', true);
+    else if (d.ok && d.sent > 0) pushMsg(`اتبعت إشعار تجريبي على ${d.sent} جهاز.`);
+    else if (d.ok) pushMsg('مفيش أجهزة مسجلة للإشعارات لسه — دوس «شغّل إشعارات الأوردرات» الأول.', true);
+    else pushMsg('الإشعار فشل: ' + (d.error || 'خطأ غير معروف'), true);
+  } catch (e) {
+    pushMsg('مش عارف أبعت الإشعار: ' + (e.message || e), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'ابعت إشعار تجريبي';
+  }
+}
+
+if ($('pushEnable')) {
+  $('pushEnable').addEventListener('click', enablePush);
+  $('pushTest').addEventListener('click', sendTestPush);
+  $('pushOff').addEventListener('click', disablePush);
+  refreshPushState();
+}
+
 /* ================= الطلبات ================= */
 let orders = [];
 
@@ -204,9 +331,11 @@ async function loadOrders() {
 function renderOrders() {
   const filter = $('statusFilter').value;
   const rows = orders.filter((o) => !filter || o.status === filter);
-  $('ordersCount').textContent = orders.filter((o) => o.status === 'new').length
-    ? `(${orders.filter((o) => o.status === 'new').length} جديد)`
-    : '';
+  // عدّاد الطلبات اللي لسه ما اتفتحتش — بيبان حتى لو الإشعارات مقفولة
+  const unread = orders.filter((o) => !o.opened_at).length;
+  $('ordersCount').textContent = unread ? `(${unread} لسه ما اتفتحتش)` : '';
+  const dot = $('ordersDot');
+  if (dot) dot.classList.toggle('hidden', !unread);
   $('ordersMeta').textContent = `${rows.length} طلب`;
   const list = $('ordersList');
 
@@ -224,7 +353,7 @@ function renderOrders() {
       const waMsg = `أهلاً ${o.customer_name}، بخصوص أوردر AURA رقم ${o.code} …`;
       const when = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
       return `
-      <article class="order-card" data-id="${o.id}">
+      <article class="order-card${o.opened_at ? '' : ' unread'}" data-id="${o.id}" data-opened="${o.opened_at ? '1' : ''}">
         <div class="order-head">
           <span class="code">${esc(o.code)}</span>
           <span class="when">${esc(when)}</span>
@@ -254,6 +383,24 @@ function renderOrders() {
       </article>`;
     })
     .join('');
+
+  // أول ما يفتح الطلب بيتعلّم إنه اتفتح، والعدّاد ينقص
+  list.querySelectorAll('.order-card').forEach((card) =>
+    card.addEventListener('click', async (ev) => {
+      if (ev.target.closest('a,select,option,button')) return;
+      if (card.dataset.opened === '1') return;
+      const id = card.dataset.id;
+      card.dataset.opened = '1';
+      card.classList.remove('unread');
+      const o = orders.find((x) => x.id === id);
+      if (o) o.opened_at = new Date().toISOString();
+      const unread = orders.filter((x) => !x.opened_at).length;
+      $('ordersCount').textContent = unread ? `(${unread} لسه ما اتفتحتش)` : '';
+      const dot = $('ordersDot');
+      if (dot) dot.classList.toggle('hidden', !unread);
+      await db.update(`orders?id=eq.${id}`, { opened_at: new Date().toISOString() }).catch(() => {});
+    })
+  );
 
   list.querySelectorAll('[data-status]').forEach((sel) =>
     sel.addEventListener('change', async () => {

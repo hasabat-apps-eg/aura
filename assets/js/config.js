@@ -5,6 +5,11 @@ export const SUPABASE_URL = 'https://xveocaevxcgvkqystpaf.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_Xg3WxBJeSA4obcKeWfUqgA_GjdgUwBv';
 export const BUCKET = 'product-images';
 
+// مفتاح VAPID العام — ده مفتاح عام بطبيعته، بيستخدمه المتصفح عشان يسجّل الجهاز للإشعارات.
+// المفتاح الخاص مكانه أسرار المشروع في Supabase، مش هنا.
+export const VAPID_PUBLIC_KEY = 'BK57Vi9XamupZtaocKcqKgrTT6puDGfE-OPw5x20C0x_k1bhsSq9bVPXMPyi7SIdR8hmjmH2TE-wMWV1K-ArAO8';
+export const PUSH_FN_URL = 'https://xveocaevxcgvkqystpaf.supabase.co/functions/v1/push-notify';
+
 export const BRAND = {
   name: 'AURA',
   // السطر التعريفي بالبراند زي ما صاحب البراند كتبه

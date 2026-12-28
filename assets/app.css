@@ -464,3 +464,7 @@ select.status-sel { padding: 8px 12px; font-size: 13px; width: auto; }
   .buy-row { margin: 10px 0 8px; }
   .qty button { height: 42px; }
 }
+
+/* نقطة الطلبات اللي لسه ما اتفتحتش + تمييز الكارت */
+.tab-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--err); margin-inline-start: 6px; vertical-align: middle; }
+.order-card.unread { border-inline-start: 3px solid var(--teal); background: #fbfcfc; }

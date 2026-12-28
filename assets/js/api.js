@@ -1,6 +1,6 @@
 // طبقة صغيرة فوق REST API بتاع Supabase — من غير أي مكتبة خارجية
 // (الموقع بيحمّل أسرع على النت الضعيف من غير supabase-js)
-import { SUPABASE_URL, SUPABASE_KEY, BUCKET, applySettings } from './config.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY, BUCKET, applySettings } from './config.js?v=6';
 
 const SESSION_KEY = 'aura_session_v1';
 
@@ -127,6 +127,15 @@ async function request(path, { method = 'GET', body, auth = false, prefer, retry
   }
   return data;
 }
+
+// إدخال مع دمج على مفتاح فريد (upsert) — بيستخدم في تسجيل أجهزة الإشعارات
+export const upsert = (table, rows, onConflict) =>
+  request(`${table}${onConflict ? `?on_conflict=${onConflict}` : ''}`, {
+    method: 'POST',
+    body: rows,
+    auth: true,
+    prefer: 'resolution=merge-duplicates,return=representation',
+  });
 
 export const db = {
   get: (path) => request(path),
