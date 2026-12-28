@@ -11,7 +11,7 @@
 <link rel="preload" href="./assets/fonts/ibmplexsansarabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/elmessiri-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/app.css?v=19">
+<link rel="stylesheet" href="./assets/app.css?v=20">
 </head>
 <body class="admin-shell">
 
@@ -160,6 +160,28 @@
           <button class="btn sm hidden" id="pushReload" type="button">حدّث الصفحة</button>
         </div>
         <div id="pushMsg" class="notice hidden"></div>
+        <div class="push-guide">
+          <h4>لو الإشعارات مقفولة: خطوات السماح من كروم</h4>
+          <div class="push-schem">
+            <svg viewBox="0 0 240 56" aria-hidden="true">
+              <rect x="1" y="14" width="238" height="28" rx="14" fill="#f2ede4" stroke="#d9dadb"/>
+              <text x="12" y="33" font-size="9" fill="#6d7d81">hasabat-apps-eg.github.io/aura/</text>
+              <rect x="204" y="21" width="16" height="14" rx="3" fill="#fff" stroke="#00546c" stroke-width="1.6"/>
+              <path d="M208 21v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#00546c" stroke-width="1.6"/>
+              <circle cx="212" cy="28" r="2" fill="#00546c"/>
+              <circle cx="212" cy="46" r="8" fill="none" stroke="#00546c" stroke-width="1.4" stroke-dasharray="3 3"/>
+            </svg>
+            <span>رسم توضيحي — أيقونة القفل جنب العنوان</span>
+          </div>
+          <ol class="push-steps">
+            <li>افتح اللوحة في <b>كروم</b> على الموبايل.</li>
+            <li>دوس على <b>أيقونة القفل</b> جنب العنوان.</li>
+            <li>اختار <b>«الأذونات»</b>.</li>
+            <li>اختار <b>«الإشعارات»</b>.</li>
+            <li>اختار <b>«السماح»</b>.</li>
+            <li>ارجع هنا ودوس <b>«تحقّق تاني»</b>، ولو لسه مقفول دوس <b>«حدّث الصفحة»</b>.</li>
+          </ol>
+        </div>
         <p class="small muted" style="margin-bottom:0">
           <b>على الآيفون:</b> الإشعارات بتشتغل بعد ما تضيف الموقع للشاشة الرئيسية —
           من سفاري دوس زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتح الموقع من الأيقونة الجديدة
@@ -199,6 +221,6 @@
 </div>
 
 <div id="toast"></div>
-<script type="module" src="./assets/js/admin.js?v=10"></script>
+<script type="module" src="./assets/js/admin.js?v=11"></script>
 </body>
 </html>

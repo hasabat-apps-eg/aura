@@ -468,3 +468,23 @@ select.status-sel { padding: 8px 12px; font-size: 13px; width: auto; }
 /* نقطة الطلبات اللي لسه ما اتفتحتش + تمييز الكارت */
 .tab-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--err); margin-inline-start: 6px; vertical-align: middle; }
 .order-card.unread { border-inline-start: 3px solid var(--teal); background: #fbfcfc; }
+
+/* دليل مختصر جوه كارت الإشعارات: خطوات مرقّمة + رسم توضيحي لأيقونة القفل */
+.push-guide { margin: 14px 0 12px; border: 1px solid var(--silver-3); background: var(--beige); padding: 14px 14px 6px; }
+.push-guide h4 { margin: 0 0 10px; font-size: 13.5px; color: var(--teal); font-weight: 500; }
+.push-schem { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px dashed var(--silver-2); padding: 8px 10px; margin-bottom: 14px; }
+.push-schem svg { width: 148px; height: 35px; flex: 0 0 auto; }
+.push-schem span { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.push-steps { list-style: none; margin: 0; padding: 0; counter-reset: ps; }
+.push-steps li { position: relative; counter-increment: ps; padding: 0 30px 0 0; margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+.push-steps li::before {
+  content: counter(ps); position: absolute; right: 0; top: 0;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff;
+  font-size: 11.5px; display: grid; place-items: center; font-weight: 500;
+}
+.push-steps li:not(:last-child)::after {
+  content: ""; position: absolute; right: 6px; bottom: -12px; width: 9px; height: 11px;
+  background: var(--teal); opacity: .45;
+  clip-path: polygon(38% 0, 62% 0, 62% 55%, 100% 55%, 50% 100%, 0 55%, 38% 55%);
+}
+.push-steps li:last-child { margin-bottom: 8px; }
