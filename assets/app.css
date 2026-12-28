@@ -451,7 +451,8 @@ select.status-sel { padding: 8px 12px; font-size: 13px; width: auto; }
 /* شاشات قصيرة (موبايل صغير أو براوزر واخد مساحة): كل حاجة تصغر شوية
    عشان الصورة والاسم والسعر وزرار الطلب يبانوا مع بعض من غير تمرير. */
 .product-main { padding-top: 20px; }
-@media (max-height: 730px) {
+@media (min-width: 780px) { .gallery { max-width: min(100%, clamp(280px, 62vh, 470px)); } }
+@media (max-width: 779px) and (max-height: 730px) {
   .product-main { padding-top: 8px; }
   .product-main > .small { font-size: 12px; }
   .gallery { padding: 8px; max-width: min(100%, clamp(170px, 30vh, 340px)); }
