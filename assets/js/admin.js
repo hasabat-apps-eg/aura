@@ -1,4 +1,4 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken } from './api.js';
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js';
 import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js';
 import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js';
 
@@ -60,7 +60,7 @@ async function boot() {
   loginBox.classList.add('hidden');
   app.classList.remove('hidden');
   $('accEmail').textContent = user.email || '';
-  await Promise.all([loadOrders(), loadProducts()]);
+  await Promise.all([loadOrders(), loadProducts(), loadSettingsForm()]);
   return true;
 }
 
@@ -68,9 +68,81 @@ async function boot() {
 document.querySelectorAll('.tabs button').forEach((b) =>
   b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-    ['orders', 'products', 'account'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    ['orders', 'products', 'settings', 'account'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
   })
 );
+
+/* ================= الإعدادات ================= */
+// المفاتيح اللي بتتخزن في جدول settings والإنبوت اللي بيعرضها
+const SETTING_FIELDS = [
+  ['brand_line', 's_line'],
+  ['whatsapp', 's_wa'],
+  ['instapay', 's_ip'],
+  ['vodafone_cash', 's_vc'],
+  ['shipping_note', 's_ship'],
+];
+
+async function loadSettingsForm() {
+  const err = $('setErr');
+  err.classList.add('hidden');
+  try {
+    const rows = await db.get('settings?select=key,value');
+    const map = {};
+    rows.forEach((r) => { map[r.key] = r.value; });
+    SETTING_FIELDS.forEach(([key, id]) => { $(id).value = map[key] || ''; });
+  } catch (e) {
+    err.textContent = 'مش عارف أجيب الإعدادات دلوقتي.';
+    err.classList.remove('hidden');
+    console.error(e);
+  }
+}
+
+$('setForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('setErr');
+  const ok = $('setOk');
+  err.classList.add('hidden');
+  ok.classList.add('hidden');
+  const val = (id) => $(id).value.trim();
+  const digits = (v) => v.replace(/\D/g, '');
+
+  const wa = digits(val('s_wa'));
+  const ip = digits(val('s_ip'));
+  const vc = digits(val('s_vc'));
+  if (!wa || wa.length < 10) {
+    err.textContent = 'رقم الواتساب ناقص أو مش مظبوط.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (!val('s_line')) {
+    err.textContent = 'السطر التعريفي بالبراند فاضي.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  const btn = $('setSave');
+  btn.disabled = true;
+  btn.textContent = 'بنحفظ…';
+  try {
+    await saveSettings([
+      { key: 'brand_line', value: val('s_line') },
+      { key: 'whatsapp', value: wa },
+      { key: 'instapay', value: ip || wa },
+      { key: 'vodafone_cash', value: vc },
+      { key: 'shipping_note', value: val('s_ship') },
+    ]);
+    ok.textContent = 'اتحفظت. اعمل تحديث لصفحة المتجر عشان تشوفها.';
+    ok.classList.remove('hidden');
+    toast('الإعدادات اتحفظت');
+  } catch (ex) {
+    err.textContent = 'مش عارف أحفظ: ' + (ex.message || '');
+    err.classList.remove('hidden');
+    console.error(ex);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'حفظ الإعدادات';
+  }
+});
 
 /* ================= الطلبات ================= */
 let orders = [];

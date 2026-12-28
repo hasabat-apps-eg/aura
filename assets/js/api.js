@@ -1,6 +1,6 @@
 // طبقة صغيرة فوق REST API بتاع Supabase — من غير أي مكتبة خارجية
 // (الموقع بيحمّل أسرع على النت الضعيف من غير supabase-js)
-import { SUPABASE_URL, SUPABASE_KEY, BUCKET } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, BUCKET, applySettings } from './config.js';
 
 const SESSION_KEY = 'aura_session_v1';
 
@@ -136,6 +136,43 @@ export const db = {
   remove: (path) => request(path, { method: 'DELETE', auth: true, prefer: 'return=minimal' }),
   rpc: (fn, args) => request(`rpc/${fn}`, { method: 'POST', body: args }),
 };
+
+/* ---------- إعدادات المتجر ---------- */
+// بتتجاب من جدول settings (قراءة عامة) وبتتخزن محليًا عشان الزيارة الجاية تفتح فورًا.
+const SETTINGS_CACHE = 'aura_settings_v1';
+
+export function cachedSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_CACHE) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export async function loadSettings() {
+  const cached = cachedSettings();
+  if (cached) applySettings(cached);
+  try {
+    const rows = await db.get('settings?select=key,value');
+    const map = {};
+    rows.forEach((r) => { map[r.key] = r.value; });
+    localStorage.setItem(SETTINGS_CACHE, JSON.stringify(map));
+    applySettings(map);
+    return map;
+  } catch (e) {
+    return cached || {};
+  }
+}
+
+// الحفظ من اللوحة: upsert على المفتاح
+export function saveSettings(rows) {
+  return request('settings?on_conflict=key', {
+    method: 'POST',
+    body: rows,
+    auth: true,
+    prefer: 'resolution=merge-duplicates,return=representation',
+  });
+}
 
 export function imageUrl(path) {
   if (!path) return '';

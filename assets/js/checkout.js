@@ -1,13 +1,12 @@
-import { db } from './api.js';
+import { db, loadSettings } from './api.js';
 import { BRAND } from './config.js';
 import {
-  headerHTML, footerHTML, esc, money, getCart, setCart, firstImage, imagesOf,
-  paintCartCount, waLink, toast,
+  paintChrome, esc, money, getCart, setCart, firstImage, imagesOf,
+  waLink, toast,
 } from './ui.js';
 
-document.getElementById('head').innerHTML = headerHTML('shop');
-document.getElementById('foot').innerHTML = footerHTML();
-paintCartCount();
+paintChrome('shop');
+loadSettings().then(() => paintChrome('shop'));
 
 const summary = document.getElementById('summary');
 const form = document.getElementById('form');

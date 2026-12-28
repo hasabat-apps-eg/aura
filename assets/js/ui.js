@@ -102,7 +102,7 @@ export function footerHTML() {
           <h4>الطلب والتوصيل</h4>
           <div class="footer-links">
             <span>من غير حساب — اسم ورقم وعنوان وخلاص</span>
-            <span>الشحن لكل محافظات مصر</span>
+            <span>${esc(BRAND.shippingNote)}</span>
             <a href="./admin.html">دخول صاحب المتجر</a>
           </div>
         </div>
@@ -113,6 +113,15 @@ export function footerHTML() {
       </div>
     </div>
   </footer>`;
+}
+
+// بترسم الهيدر والفوتر. بتتنادى تاني بعد ما الإعدادات توصل عشان الأرقام تتحدّث.
+export function paintChrome(active = '') {
+  const h = document.getElementById('head');
+  const f = document.getElementById('foot');
+  if (h) h.innerHTML = headerHTML(active);
+  if (f) f.innerHTML = footerHTML();
+  paintCartCount();
 }
 
 export function productQuery(extra = '') {

@@ -1,13 +1,12 @@
-import { db } from './api.js';
+import { db, loadSettings } from './api.js';
 import { BRAND, catLabel } from './config.js';
 import {
-  headerHTML, footerHTML, esc, money, imagesOf, discountPct, productQuery,
-  paintCartCount, addToCart, waLink, toast,
+  paintChrome, esc, money, imagesOf, discountPct, productQuery,
+  addToCart, waLink, toast,
 } from './ui.js';
 
-document.getElementById('head').innerHTML = headerHTML('shop');
-document.getElementById('foot').innerHTML = footerHTML();
-paintCartCount();
+paintChrome('shop');
+loadSettings().then(() => paintChrome('shop'));
 
 const params = new URLSearchParams(location.search);
 const id = params.get('id');

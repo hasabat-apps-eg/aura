@@ -83,6 +83,7 @@
     <div class="tabs">
       <button data-tab="orders" class="on" type="button">الطلبات <span id="ordersCount"></span></button>
       <button data-tab="products" type="button">المنتجات</button>
+      <button data-tab="settings" type="button">الإعدادات</button>
       <button data-tab="account" type="button">الحساب</button>
     </div>
 
@@ -110,6 +111,42 @@
       <div class="panel" id="productsList"></div>
     </section>
 
+    <section id="tab-settings" class="hidden">
+      <div class="panel">
+        <h3 style="font-size:16px">إعدادات المتجر</h3>
+        <p class="small muted" style="margin-top:0">اللي بتغيّره هنا بيظهر في المتجر على طول — اعمل تحديث للصفحة بعد الحفظ.</p>
+        <form id="setForm" novalidate>
+          <div class="field">
+            <label for="s_line">السطر التعريفي بالبراند <span class="hint">— بيتكتب تحت اللوجو في الفوتر</span></label>
+            <input id="s_line" dir="ltr" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="s_wa">رقم واتساب <span class="hint">— زرار الواتساب في الموقع كله</span></label>
+            <input id="s_wa" dir="ltr" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="s_ip">رقم إنستاباي</label>
+            <input id="s_ip" dir="ltr" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="s_vc">رقم فودافون كاش</label>
+            <input id="s_vc" dir="ltr" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="s_ship">جملة الشحن / التوصيل</label>
+            <input id="s_ship" maxlength="60" placeholder="الشحن لكل محافظات مصر">
+          </div>
+          <div id="setErr" class="notice err hidden"></div>
+          <div id="setOk" class="notice ok hidden"></div>
+          <button class="btn" type="submit" id="setSave">حفظ الإعدادات</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:16px">حاجات ثابتة في التصميم</h3>
+        <p class="small muted" style="margin:0">إنستجرام وتيك توك (<b class="ltr">@aura_ah4</b>) واسم البراند — دول جزء من هوية البراند ومحتاجين تعديل في الكود لو اتغيّروا.</p>
+      </div>
+    </section>
+
     <section id="tab-account" class="hidden">
       <div class="panel">
         <h3 style="font-size:16px">تغيير كلمة السر</h3>
@@ -129,14 +166,13 @@
       </div>
       <div class="panel">
         <h3 style="font-size:16px">أرقام التواصل المعروضة في المتجر</h3>
-        <p class="small muted" style="margin:0">واتساب / إنستاباي: <b class="ltr">01120299223</b> — فودافون كاش: <b class="ltr">01043317924</b> — إنستجرام وتيك توك: <b class="ltr">@aura_ah4</b></p>
-        <p class="small muted">لو الأرقام دي اتغيرت لازم تتعدل في ملف <code>assets/js/config.js</code> في الريبو.</p>
+        <p class="small muted" style="margin:0">واتساب وإنستاباي وفودافون كاش بتتعدل من تاب <b>الإعدادات</b> — مش محتاج كود.</p>
       </div>
     </section>
   </div>
 </div>
 
 <div id="toast"></div>
-<script type="module" src="./assets/js/admin.js"></script>
+<script type="module" src="./assets/js/admin.js?v=2"></script>
 </body>
 </html>

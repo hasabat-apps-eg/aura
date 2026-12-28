@@ -1,15 +1,12 @@
-import { db } from './api.js';
+import { db, loadSettings } from './api.js';
 import { BRAND, catLabel } from './config.js';
 import {
-  headerHTML, footerHTML, esc, money, firstImage, discountPct, productQuery,
-  paintCartCount, waLink, toast,
+  paintChrome, esc, money, firstImage, discountPct, productQuery,
+  waLink, toast,
 } from './ui.js';
 
-document.getElementById('head').innerHTML = headerHTML('shop');
-document.getElementById('foot').innerHTML = footerHTML();
-paintCartCount();
-
-document.getElementById('contacts').innerHTML = `
+function paintContacts() {
+  document.getElementById('contacts').innerHTML = `
   <a class="contact-card" href="${BRAND.instagram}" target="_blank" rel="noopener">
     <span class="ico">◉</span><b>إنستجرام</b><span>${BRAND.instagramHandle}</span>
   </a>
@@ -19,6 +16,12 @@ document.getElementById('contacts').innerHTML = `
   <a class="contact-card" href="${waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن AURA')}" target="_blank" rel="noopener">
     <span class="ico">✆</span><b>واتساب</b><span>${BRAND.whatsappLocal}</span>
   </a>`;
+}
+
+paintChrome('shop');
+paintContacts();
+// الإعدادات بتوصل بعد أول رسم — بنعيد الرسم بيها عشان الأرقام والجملة يبقوا محدّثين
+loadSettings().then(() => { paintChrome('shop'); paintContacts(); });
 
 const grid = document.getElementById('grid');
 const chips = document.getElementById('chips');

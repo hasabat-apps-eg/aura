@@ -19,7 +19,25 @@ export const BRAND = {
   whatsappLocal: '01120299223',
   instapay: '01120299223',
   vodafone: '01043317924',
+  // جملة الشحن اللي بتظهر في الفوتر — بتتعدل من اللوحة
+  shippingNote: 'الشحن لكل محافظات مصر',
 };
+
+// الإعدادات اللي صاحب المتجر بيعدّلها من اللوحة (جدول settings) بتركب فوق القيم الافتراضية دي.
+// لو النت قطع أو الجدول مش موجود، الموقع بيفضل شغال بالقيم اللي فوق.
+export function applySettings(map) {
+  if (!map) return;
+  const digits = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+  const set = (v) => String(v == null ? '' : v).trim();
+  if (set(map.brand_line)) BRAND.line = set(map.brand_line);
+  if (digits(map.whatsapp)) {
+    BRAND.whatsappLocal = digits(map.whatsapp);
+    BRAND.whatsapp = digits(map.whatsapp);
+  }
+  if (digits(map.instapay)) BRAND.instapay = digits(map.instapay);
+  if (digits(map.vodafone_cash)) BRAND.vodafone = digits(map.vodafone_cash);
+  if (set(map.shipping_note)) BRAND.shippingNote = set(map.shipping_note);
+}
 
 // الأقسام: الترتيب هنا هو ترتيب ظهورها
 export const CATEGORIES = [
