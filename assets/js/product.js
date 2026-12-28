@@ -54,10 +54,12 @@ function render(p) {
   view.innerHTML = `
   <div class="product-layout" style="margin-top:12px">
     <div>
-      <div class="gallery-main"><img id="mainImg" src="${imgs[0] ? imgs[0].url : './assets/img/placeholder.png'}" alt="${esc(p.name)}" width="800" height="800"></div>
-      ${imgs.length > 1 ? `<div class="thumbs" id="thumbs">${imgs
-        .map((im, i) => `<button data-url="${im.url}" class="${i === 0 ? 'on' : ''}"><img src="${im.url}" alt="" loading="lazy"></button>`)
-        .join('')}</div>` : ''}
+      <div class="gallery">
+        <div class="gallery-main"><img id="mainImg" src="${imgs[0] ? imgs[0].url : './assets/img/placeholder.png'}" alt="${esc(p.name)}" width="800" height="800"></div>
+        ${imgs.length > 1 ? `<div class="thumbs" id="thumbs">${imgs
+          .map((im, i) => `<button data-url="${im.url}" class="${i === 0 ? 'on' : ''}"><img src="${im.url}" alt="" loading="lazy"></button>`)
+          .join('')}</div>` : ''}
+      </div>
     </div>
     <div>
       <a class="cat" href="./index.html?cat=${esc(p.category)}" style="font-size:13px;font-weight:700">${esc(catLabel(p.category))}</a>
