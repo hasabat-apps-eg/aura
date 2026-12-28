@@ -7,6 +7,8 @@ export const BUCKET = 'product-images';
 
 export const BRAND = {
   name: 'AURA',
+  // السطر التعريفي بالبراند زي ما صاحب البراند كتبه
+  line: 'watches, Accessories, bags & wallet',
   tagline: 'ساعات AURA',
   instagram: 'https://instagram.com/aura_ah4',
   instagramHandle: '@aura_ah4',
@@ -18,6 +20,16 @@ export const BRAND = {
   instapay: '01120299223',
   vodafone: '01043317924',
 };
+
+// الأقسام: الترتيب هنا هو ترتيب ظهورها
+export const CATEGORIES = [
+  { key: 'watches', label: 'ساعات' },
+  { key: 'accessories', label: 'إكسسوارات' },
+  { key: 'bags', label: 'شنط' },
+  { key: 'wallets', label: 'محافظ' },
+];
+
+export const catLabel = (key) => (CATEGORIES.find((c) => c.key === key) || {}).label || '';
 
 export const STATUS = {
   new: { label: 'جديد', cls: 'st-new' },

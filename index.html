@@ -27,8 +27,14 @@
 <section class="hero">
   <div class="wrap center">
     <div class="plate"><img src="./assets/img/logo.webp" alt="AURA" width="340" height="97"></div>
-    <h1>ساعة على مقاس وقتك</h1>
-    <p>تصاميم هادية، خامات نضيفة، وأسعار مفهومة. اطلب في دقيقة، ووصّلك لحد الباب.</p>
+    <h1 class="brandline" dir="ltr">watches, Accessories, bags &amp; wallet</h1>
+    <div class="cats" aria-label="الأقسام">
+      <a href="#products" data-jump="watches">ساعات</a>
+      <a href="#products" data-jump="accessories">إكسسوارات</a>
+      <a href="#products" data-jump="bags">شنط</a>
+      <a href="#products" data-jump="wallets">محافظ</a>
+    </div>
+    <p>كل اللي يكمّل ستايلك في مكان واحد. اطلب في دقيقة، ووصّلك لحد الباب.</p>
     <div class="badges">
       <span>الدفع عند الاستلام</span>
       <span>تحويل إنستاباي / فودافون كاش</span>
@@ -41,8 +47,15 @@
 <section id="products">
   <div class="wrap">
     <div class="section-head">
-      <h2>الساعات</h2>
+      <h2>المتجر</h2>
       <span class="muted" id="count"></span>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip on" type="button" data-cat="">الكل</button>
+      <button class="chip" type="button" data-cat="watches">ساعات</button>
+      <button class="chip" type="button" data-cat="accessories">إكسسوارات</button>
+      <button class="chip" type="button" data-cat="bags">شنط</button>
+      <button class="chip" type="button" data-cat="wallets">محافظ</button>
     </div>
     <div id="grid" class="grid">
       <div class="skeleton card-skel"></div>
@@ -57,7 +70,7 @@
 <section id="about" style="background:#fff;border-block:1px solid var(--line)">
   <div class="wrap">
     <div class="section-head"><h2>عن البراند</h2></div>
-    <p style="max-width:60ch">AURA بتعمل ساعات بتجمع بين البساطة والتفاصيل: إطار نضيف، مينا هادية، وحزام مريح على اليد. الهدف إن الساعة تبقى حاجة تلبسها كل يوم من غير ما تلفت زيادة عن اللزوم.</p>
+    <p style="max-width:60ch">AURA بتجمع بين البساطة والتفاصيل: ساعات بإطار نضيف ومينا هادية، ومعاها إكسسوارات وشنط ومحافظ بنفس الروح. الهدف إن كل حاجة تلبسها كل يوم من غير ما تلفت زيادة عن اللزوم.</p>
     <p class="small muted" style="max-width:60ch">الصفحة دي لسه بتتبني — المنتجات والأسعار اللي فوق نماذج لعرض الشكل، وصاحب البراند هو اللي بيحط المنتجات الحقيقية.</p>
   </div>
 </section>

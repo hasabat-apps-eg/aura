@@ -1,5 +1,5 @@
 import { db } from './api.js';
-import { BRAND } from './config.js';
+import { BRAND, catLabel } from './config.js';
 import {
   headerHTML, footerHTML, esc, money, imagesOf, discountPct, productQuery,
   paintCartCount, addToCart, waLink, toast,
@@ -61,6 +61,7 @@ function render(p) {
         .join('')}</div>` : ''}
     </div>
     <div>
+      <a class="cat" href="./index.html?cat=${esc(p.category)}" style="font-size:13px;font-weight:700">${esc(catLabel(p.category))}</a>
       <h1 class="p-title">${esc(p.name)}</h1>
       ${p.tagline ? `<p class="muted" style="margin-top:-4px">${esc(p.tagline)}</p>` : ''}
       <div class="p-price">

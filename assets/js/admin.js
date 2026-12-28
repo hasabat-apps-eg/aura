@@ -1,5 +1,5 @@
 import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl } from './api.js';
-import { BRAND, STATUS, PAYMENT } from './config.js';
+import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js';
 import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -196,7 +196,7 @@ function renderProducts() {
         <img src="${firstImage(p)}" alt="">
         <div class="g">
           <div class="nm">${esc(p.name)}</div>
-          <div class="mt">${money(p.price)} ج.م ${p.old_price ? `<s>${money(p.old_price)}</s>` : ''} · ${(p.product_images || []).length} صورة</div>
+          <div class="mt">${esc(catLabel(p.category))} · ${money(p.price)} ج.م ${p.old_price ? `<s>${money(p.old_price)}</s>` : ''} · ${(p.product_images || []).length} صورة</div>
           <div style="margin-top:4px">${badges}</div>
         </div>
         <div class="acts">
@@ -245,6 +245,12 @@ function openEditor(p) {
       <button type="button" data-close>✕</button>
     </div>
     <form id="pform" novalidate>
+      <div class="field">
+        <label>القسم</label>
+        <select id="f_cat">
+          ${CATEGORIES.map((c) => `<option value="${c.key}" ${(p?.category || 'watches') === c.key ? 'selected' : ''}>${c.label}</option>`).join('')}
+        </select>
+      </div>
       <div class="field">
         <label>اسم المنتج</label>
         <input id="f_name" type="text" maxlength="120" value="${esc(p?.name || '')}" required>
@@ -327,6 +333,7 @@ async function saveProduct(e, modal) {
   if (!Number.isFinite(price) || price < 0) return showErr(err, 'السعر مش صح');
   const payload = {
     name,
+    category: modal.querySelector('#f_cat').value,
     price,
     old_price: oldPrice === '' ? null : parseFloat(oldPrice),
     tagline: modal.querySelector('#f_tag').value.trim(),

@@ -65,7 +65,7 @@ export function headerHTML(active = '') {
         <img src="./assets/img/logo.webp" alt="${BRAND.name}" width="120" height="34">
       </a>
       <nav>
-        <a href="./index.html#products" class="${active === 'shop' ? 'on' : ''}">الساعات</a>
+        <a href="./index.html#products" class="${active === 'shop' ? 'on' : ''}">المتجر</a>
         <a href="./index.html#about" class="hide-sm">البراند</a>
         <a href="./index.html#contact" class="hide-sm">تواصل</a>
         <a class="wa-pill" href="${waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن ساعات AURA')}" target="_blank" rel="noopener">
@@ -83,7 +83,7 @@ export function footerHTML() {
       <div class="footer-grid">
         <div>
           <h4>${BRAND.name} — ${BRAND.tagline}</h4>
-          <p class="small" style="color:#b9d0d4;max-width:34ch">ساعات بتصميم هادي وتفاصيل نضيفة. الأوردر بيوصلك لحد الباب، والدفع كاش عند الاستلام أو تحويل.</p>
+          <p class="small" style="color:#b9d0d4;max-width:34ch">${BRAND.line}. ساعات وإكسسوارات وشنط ومحافظ بتصميم هادي وتفاصيل نضيفة. الأوردر بيوصلك لحد الباب.</p>
           <div class="footer-links">
             <a href="${BRAND.instagram}" target="_blank" rel="noopener">إنستجرام <span class="num">${BRAND.instagramHandle}</span></a>
             <a href="${BRAND.tiktok}" target="_blank" rel="noopener">تيك توك <span class="num">${BRAND.tiktokHandle}</span></a>
@@ -116,7 +116,7 @@ export function footerHTML() {
 }
 
 export function productQuery(extra = '') {
-  return `products?select=id,name,price,old_price,tagline,description,is_hidden,is_sold_out,sort_order,created_at,product_images(id,path,sort_order)${extra}`;
+  return `products?select=id,name,price,old_price,tagline,description,category,is_hidden,is_sold_out,sort_order,created_at,product_images(id,path,sort_order)${extra}`;
 }
 
 export function imagesOf(p) {

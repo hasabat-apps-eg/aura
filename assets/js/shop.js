@@ -1,5 +1,5 @@
 import { db } from './api.js';
-import { BRAND } from './config.js';
+import { BRAND, catLabel } from './config.js';
 import {
   headerHTML, footerHTML, esc, money, firstImage, discountPct, productQuery,
   paintCartCount, waLink, toast,
@@ -16,11 +16,14 @@ document.getElementById('contacts').innerHTML = `
   <a class="contact-card" href="${BRAND.tiktok}" target="_blank" rel="noopener">
     <span class="ico">♪</span><b>تيك توك</b><span>${BRAND.tiktokHandle}</span>
   </a>
-  <a class="contact-card" href="${waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن ساعات AURA')}" target="_blank" rel="noopener">
+  <a class="contact-card" href="${waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن AURA')}" target="_blank" rel="noopener">
     <span class="ico">✆</span><b>واتساب</b><span>${BRAND.whatsappLocal}</span>
   </a>`;
 
 const grid = document.getElementById('grid');
+const chips = document.getElementById('chips');
+let all = [];
+let current = '';
 
 function cardHTML(p) {
   const off = discountPct(p);
@@ -31,6 +34,7 @@ function cardHTML(p) {
       ${p.is_sold_out ? '<span class="badge sold">خلص</span>' : off ? `<span class="badge off">−${off}%</span>` : ''}
     </div>
     <div class="body">
+      <span class="cat">${esc(catLabel(p.category))}</span>
       <h3 class="name">${esc(p.name)}</h3>
       <p class="line">${esc(p.tagline || '')}</p>
       <div class="prices">
@@ -41,15 +45,47 @@ function cardHTML(p) {
   </a>`;
 }
 
+function render() {
+  const rows = current ? all.filter((p) => p.category === current) : all;
+  if (!rows.length) {
+    grid.innerHTML = `<div class="notice">مفيش حاجة في القسم ده دلوقتي. <a href="#" data-reset>شوف كل حاجة</a></div>`;
+    const a = grid.querySelector('[data-reset]');
+    if (a) a.addEventListener('click', (e) => { e.preventDefault(); select(''); });
+  } else {
+    grid.innerHTML = rows.map(cardHTML).join('');
+  }
+  document.getElementById('count').textContent = `${rows.length} حاجة`;
+  chips.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', (b.dataset.cat || '') === current));
+}
+
+function select(cat) {
+  current = cat;
+  render();
+}
+
+chips.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  select(b.dataset.cat || '');
+});
+
+// روابط الأقسام في الهيرو
+document.querySelectorAll('[data-jump]').forEach((a) =>
+  a.addEventListener('click', () => select(a.dataset.jump))
+);
+
+// اختيار القسم من اللينك (?cat=bags)
+const fromUrl = new URLSearchParams(location.search).get('cat');
+if (fromUrl) current = fromUrl;
+
 async function load() {
   try {
-    const rows = await db.get(productQuery('&is_hidden=eq.false&order=sort_order.asc,created_at.desc'));
-    if (!rows.length) {
+    all = await db.get(productQuery('&is_hidden=eq.false&order=sort_order.asc,created_at.desc'));
+    if (!all.length) {
       grid.innerHTML = '<div class="notice">مفيش منتجات معروضة دلوقتي. ابعتلنا على واتساب.</div>';
       return;
     }
-    grid.innerHTML = rows.map(cardHTML).join('');
-    document.getElementById('count').textContent = `${rows.length} ساعة`;
+    render();
   } catch (e) {
     grid.innerHTML = '';
     const box = document.getElementById('err');
