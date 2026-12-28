@@ -89,13 +89,14 @@ p { margin: 0 0 1em; }
   background: linear-gradient(90deg, transparent, rgba(198, 167, 106, .45), transparent);
 }
 .hero .plate {
-  background: var(--ivory);
-  padding: 14px 18px;
-  display: inline-block; max-width: 100%;
-  border: 1px solid rgba(198, 167, 106, .55);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  background: linear-gradient(180deg, #f7f5ee, #eeeae0);
+  padding: 30px 40px;
+  display: inline-block; max-width: calc(100% - 8px);
+  border: 1px solid rgba(198, 167, 106, .45);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 0 0 6px rgba(255, 255, 255, .55);
 }
-.hero .plate img { width: min(320px, 68vw); height: auto; }
+.hero .plate img { width: min(300px, 62vw); height: auto; }
+@media (max-width: 420px) { .hero .plate { padding: 22px 26px; } }
 .brandline {
   font-family: var(--font);
   font-size: clamp(15px, 3.6vw, 21px);
