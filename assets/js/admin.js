@@ -311,9 +311,12 @@ function paintThumbs(modal) {
   const files = Array.from(modal.querySelector('#f_files').files || []);
   const note = modal.querySelector('#filesNote');
   if (note) {
-    note.textContent = files.length
-      ? `${files.length} ${files.length === 1 ? 'صورة جاهزة' : 'صور جاهزة'} للرفع`
-      : 'مفيش صور مختارة';
+    const kept = editing.keep.length, fresh = files.length;
+    note.textContent = kept + fresh === 0
+      ? 'مفيش صور للمنتج — أضف صورة واحدة على الأقل'
+      : fresh
+        ? `${fresh} ${fresh === 1 ? 'صورة جديدة' : 'صور جديدة'} للرفع${kept ? ` + ${kept} محفوظة` : ''}`
+        : `${kept} ${kept === 1 ? 'صورة محفوظة' : 'صور محفوظة'}`;
   }
   box.innerHTML =
     editing.keep
