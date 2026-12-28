@@ -31,7 +31,7 @@ function cardHTML(p) {
   <a class="card" href="./product.html?id=${encodeURIComponent(p.id)}">
     <div class="thumb">
       <img src="${firstImage(p)}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="400" height="400">
-      ${p.is_sold_out ? '<span class="badge sold">خلص</span>' : off ? `<span class="badge off">−${off}%</span>` : ''}
+      ${p.is_sold_out ? '<span class="badge sold">خلص</span>' : off ? `<span class="badge off">خصم ${off}٪</span>` : ''}
     </div>
     <div class="body">
       <span class="cat">${esc(catLabel(p.category))}</span>
