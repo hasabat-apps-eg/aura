@@ -1,0 +1,402 @@
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl } from './api.js';
+import { BRAND, STATUS, PAYMENT } from './config.js';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js';
+
+const $ = (id) => document.getElementById(id);
+const loginBox = $('login');
+const app = $('app');
+
+/* ================= الدخول ================= */
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('loginErr');
+  err.classList.add('hidden');
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'بندخل…';
+  try {
+    await signIn($('email').value.trim(), $('pass').value);
+    const ok = await boot();
+    if (!ok) {
+      err.textContent = 'الحساب ده مش حساب صاحب المتجر.';
+      err.classList.remove('hidden');
+      signOut();
+      loginBox.classList.remove('hidden');
+      app.classList.add('hidden');
+    }
+  } catch (ex) {
+    err.textContent = /invalid|grant/i.test(ex.message) ? 'الإيميل أو كلمة السر غلط.' : ex.message;
+    err.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'دخول';
+  }
+});
+
+$('logout').addEventListener('click', () => {
+  signOut();
+  location.reload();
+});
+
+async function boot() {
+  const user = await currentUser();
+  if (!user) {
+    loginBox.classList.remove('hidden');
+    app.classList.add('hidden');
+    return false;
+  }
+  // هل المستخدم ده أدمن؟ (السياسة بتسمحله يقرأ صفه بس)
+  let admin = [];
+  try {
+    admin = await db.getAuth(`admins?select=user_id&user_id=eq.${user.id}`);
+  } catch {
+    admin = [];
+  }
+  if (!admin.length) {
+    loginBox.classList.remove('hidden');
+    app.classList.add('hidden');
+    return false;
+  }
+  loginBox.classList.add('hidden');
+  app.classList.remove('hidden');
+  $('accEmail').textContent = user.email || '';
+  await Promise.all([loadOrders(), loadProducts()]);
+  return true;
+}
+
+/* ================= التابات ================= */
+document.querySelectorAll('.tabs button').forEach((b) =>
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    ['orders', 'products', 'account'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  })
+);
+
+/* ================= الطلبات ================= */
+let orders = [];
+
+async function loadOrders() {
+  const list = $('ordersList');
+  list.innerHTML = '<div class="panel muted small">بنجيب الطلبات…</div>';
+  try {
+    orders = await db.getAuth(
+      'orders?select=*,order_items(*)&order=created_at.desc&limit=300'
+    );
+    renderOrders();
+  } catch (e) {
+    list.innerHTML = `<div class="notice err">مش عارف أجيب الطلبات: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderOrders() {
+  const filter = $('statusFilter').value;
+  const rows = orders.filter((o) => !filter || o.status === filter);
+  $('ordersCount').textContent = orders.filter((o) => o.status === 'new').length
+    ? `(${orders.filter((o) => o.status === 'new').length} جديد)`
+    : '';
+  $('ordersMeta').textContent = `${rows.length} طلب`;
+  const list = $('ordersList');
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="panel muted">مفيش طلبات هنا لسه.</div>';
+    return;
+  }
+
+  list.innerHTML = rows
+    .map((o) => {
+      const st = STATUS[o.status] || STATUS.new;
+      const items = (o.order_items || [])
+        .map((i) => `<li><span>${esc(i.product_name)} × ${i.qty}</span><b>${money(i.price * i.qty)} ج.م</b></li>`)
+        .join('');
+      const waMsg = `أهلاً ${o.customer_name}، بخصوص أوردر AURA رقم ${o.code} …`;
+      const when = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+      return `
+      <article class="order-card" data-id="${o.id}">
+        <div class="order-head">
+          <span class="code">${esc(o.code)}</span>
+          <span class="when">${esc(when)}</span>
+          <span class="st ${st.cls}">${st.label}</span>
+          <div class="right">
+            <select class="status-sel" data-status="${o.id}">
+              ${Object.entries(STATUS)
+                .map(([k, v]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${v.label}</option>`)
+                .join('')}
+            </select>
+            <a class="btn sm wa" href="${waLink(o.phone, waMsg)}" target="_blank" rel="noopener">واتساب</a>
+          </div>
+        </div>
+        <div class="order-body">
+          <div>
+            <div class="kv"><b>الاسم</b><span>${esc(o.customer_name)}</span></div>
+            <div class="kv"><b>الموبايل</b><a href="tel:${esc(o.phone)}" class="ltr">${esc(o.phone)}</a></div>
+            <div class="kv"><b>العنوان</b><span>${esc(o.address)}</span></div>
+            ${o.note ? `<div class="kv"><b>ملاحظة</b><span>${esc(o.note)}</span></div>` : ''}
+            <div class="kv"><b>الدفع</b><span>${esc(PAYMENT[o.payment_method] || o.payment_method)}</span></div>
+          </div>
+          <div>
+            <ul class="items-list">${items}</ul>
+            <div class="total-row" style="border-top:0;padding-top:6px"><span>الإجمالي</span><span class="price">${money(o.total)} ج.م</span></div>
+          </div>
+        </div>
+      </article>`;
+    })
+    .join('');
+
+  list.querySelectorAll('[data-status]').forEach((sel) =>
+    sel.addEventListener('change', async () => {
+      const id = sel.dataset.status;
+      const val = sel.value;
+      sel.disabled = true;
+      try {
+        await db.update(`orders?id=eq.${id}`, { status: val, updated_at: new Date().toISOString() });
+        const o = orders.find((x) => x.id === id);
+        if (o) o.status = val;
+        renderOrders();
+        toast('اتحدّثت حالة الطلب');
+      } catch (e) {
+        toast('مش عارف أحدّث الحالة: ' + e.message, true);
+        sel.disabled = false;
+      }
+    })
+  );
+}
+
+$('statusFilter').addEventListener('change', renderOrders);
+$('refreshOrders').addEventListener('click', loadOrders);
+
+/* ================= المنتجات ================= */
+let products = [];
+
+async function loadProducts() {
+  const box = $('productsList');
+  try {
+    products = await db.getAuth('products?select=*,product_images(id,path,sort_order)&order=sort_order.asc,created_at.desc');
+    $('productsMeta').textContent = `${products.length} منتج`;
+    renderProducts();
+  } catch (e) {
+    box.innerHTML = `<div class="notice err">مش عارف أجيب المنتجات: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderProducts() {
+  const box = $('productsList');
+  if (!products.length) {
+    box.innerHTML = '<p class="muted">مفيش منتجات. اضغط «+ منتج جديد».</p>';
+    return;
+  }
+  box.innerHTML = products
+    .map((p) => {
+      const badges = [
+        p.is_hidden ? '<span class="st st-cancelled">مخفي</span>' : '',
+        p.is_sold_out ? '<span class="st st-shipped">خلص</span>' : '',
+        !p.is_hidden && !p.is_sold_out ? '<span class="st st-confirmed">معروض</span>' : '',
+      ].join(' ');
+      return `
+      <div class="prod-row" data-id="${p.id}">
+        <img src="${firstImage(p)}" alt="">
+        <div class="g">
+          <div class="nm">${esc(p.name)}</div>
+          <div class="mt">${money(p.price)} ج.م ${p.old_price ? `<s>${money(p.old_price)}</s>` : ''} · ${(p.product_images || []).length} صورة</div>
+          <div style="margin-top:4px">${badges}</div>
+        </div>
+        <div class="acts">
+          <button class="btn sm ghost" data-edit="${p.id}" type="button">تعديل</button>
+          <button class="btn sm danger" data-del="${p.id}" type="button">حذف</button>
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  box.querySelectorAll('[data-edit]').forEach((b) =>
+    b.addEventListener('click', () => openEditor(products.find((p) => p.id === b.dataset.edit)))
+  );
+  box.querySelectorAll('[data-del]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const p = products.find((x) => x.id === b.dataset.del);
+      if (!confirm(`حذف «${p.name}» نهائي؟ الصور بتاعته هتتشال كمان.`)) return;
+      b.disabled = true;
+      try {
+        for (const im of p.product_images || []) await deleteImage(im.path);
+        await db.remove(`products?id=eq.${p.id}`);
+        toast('اتحذف');
+        await loadProducts();
+      } catch (e) {
+        toast('مش عارف أحذف: ' + e.message, true);
+        b.disabled = false;
+      }
+    })
+  );
+}
+
+$('newProduct').addEventListener('click', () => openEditor(null));
+
+/* ---------- محرر المنتج ---------- */
+let editing = null; // {product, removed:[paths], newFiles:[]}
+
+function openEditor(p) {
+  editing = { product: p, removed: [], keep: (p?.product_images || []).slice().sort((a, b) => a.sort_order - b.sort_order) };
+  const isNew = !p;
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>${isNew ? 'منتج جديد' : 'تعديل المنتج'}</h3>
+      <button type="button" data-close>✕</button>
+    </div>
+    <form id="pform" novalidate>
+      <div class="field">
+        <label>اسم المنتج</label>
+        <input id="f_name" type="text" maxlength="120" value="${esc(p?.name || '')}" required>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>السعر (ج.م)</label>
+          <input id="f_price" type="number" min="0" step="1" inputmode="decimal" value="${p ? p.price : ''}" required>
+        </div>
+        <div class="field">
+          <label>السعر القديم <span class="hint">— اختياري</span></label>
+          <input id="f_old" type="number" min="0" step="1" inputmode="decimal" value="${p?.old_price ?? ''}">
+        </div>
+      </div>
+      <div class="field">
+        <label>سطر قصير تحت الاسم <span class="hint">— بيظهر في الكارت</span></label>
+        <input id="f_tag" type="text" maxlength="120" value="${esc(p?.tagline || '')}">
+      </div>
+      <div class="field">
+        <label>الوصف</label>
+        <textarea id="f_desc" maxlength="2000">${esc(p?.description || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>ترتيب الظهور <span class="hint">— الأصغر يظهر الأول</span></label>
+        <input id="f_sort" type="number" step="1" value="${p?.sort_order ?? 0}">
+      </div>
+      <div class="switch"><input type="checkbox" id="f_hidden" ${p?.is_hidden ? 'checked' : ''}><label for="f_hidden" style="margin:0">مخفي (مش بيظهر في المتجر)</label></div>
+      <div class="switch"><input type="checkbox" id="f_sold" ${p?.is_sold_out ? 'checked' : ''}><label for="f_sold" style="margin:0">خلص من المخزن (بيظهر بس مينفعش يتطلب)</label></div>
+
+      <div class="field">
+        <label>الصور <span class="hint">— تختار أكتر من صورة مرة واحدة</span></label>
+        <div class="thumb-grid" id="thumbs"></div>
+        <input id="f_files" type="file" accept="image/*" multiple style="margin-top:10px">
+        <div class="small muted">الصور بتتصغّر أوتوماتيك قبل الرفع عشان الموقع يفضل سريع.</div>
+      </div>
+
+      <div id="pErr" class="notice err hidden"></div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn" type="submit" id="pSave">حفظ</button>
+        <button class="btn ghost" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => modal.remove()));
+  paintThumbs(modal);
+
+  modal.querySelector('#f_files').addEventListener('change', () => paintThumbs(modal));
+  modal.querySelector('#pform').addEventListener('submit', (e) => saveProduct(e, modal));
+}
+
+function paintThumbs(modal) {
+  const box = modal.querySelector('#thumbs');
+  const files = Array.from(modal.querySelector('#f_files').files || []);
+  box.innerHTML =
+    editing.keep
+      .map(
+        (im) => `<div class="t"><img src="${imageUrl(im.path)}" alt=""><button type="button" data-rm="${im.id}" data-path="${esc(im.path)}">✕</button></div>`
+      )
+      .join('') +
+    files.map((f) => `<div class="t"><img src="${URL.createObjectURL(f)}" alt=""><span style="position:absolute;bottom:0;inset-inline:0;background:rgba(6,39,48,.75);color:#fff;font-size:10px;text-align:center">جديد</span></div>`).join('');
+
+  box.querySelectorAll('[data-rm]').forEach((b) =>
+    b.addEventListener('click', () => {
+      editing.removed.push({ id: b.dataset.rm, path: b.dataset.path });
+      editing.keep = editing.keep.filter((x) => x.id !== b.dataset.rm);
+      paintThumbs(modal);
+    })
+  );
+}
+
+async function saveProduct(e, modal) {
+  e.preventDefault();
+  const err = modal.querySelector('#pErr');
+  err.classList.add('hidden');
+  const name = modal.querySelector('#f_name').value.trim();
+  const price = parseFloat(modal.querySelector('#f_price').value);
+  const oldPrice = modal.querySelector('#f_old').value.trim();
+  if (name.length < 2) return showErr(err, 'اكتب اسم المنتج');
+  if (!Number.isFinite(price) || price < 0) return showErr(err, 'السعر مش صح');
+  const payload = {
+    name,
+    price,
+    old_price: oldPrice === '' ? null : parseFloat(oldPrice),
+    tagline: modal.querySelector('#f_tag').value.trim(),
+    description: modal.querySelector('#f_desc').value.trim(),
+    sort_order: parseInt(modal.querySelector('#f_sort').value, 10) || 0,
+    is_hidden: modal.querySelector('#f_hidden').checked,
+    is_sold_out: modal.querySelector('#f_sold').checked,
+    updated_at: new Date().toISOString(),
+  };
+
+  const btn = modal.querySelector('#pSave');
+  btn.disabled = true;
+  btn.textContent = 'بيتحفظ…';
+  try {
+    let productId = editing.product?.id;
+    if (productId) {
+      await db.update(`products?id=eq.${productId}`, payload);
+    } else {
+      const created = await db.insert('products', payload);
+      productId = created[0].id;
+    }
+
+    for (const r of editing.removed) {
+      await deleteImage(r.path);
+      await db.remove(`product_images?id=eq.${r.id}`);
+    }
+
+    const files = Array.from(modal.querySelector('#f_files').files || []);
+    let order = editing.keep.length;
+    for (const f of files) {
+      btn.textContent = `برفع الصور… (${order + 1}/${editing.keep.length + files.length})`;
+      const path = await uploadImage(f, productId);
+      await db.insert('product_images', { product_id: productId, path, sort_order: order++ });
+    }
+
+    toast('اتحفظ');
+    modal.remove();
+    await loadProducts();
+  } catch (ex) {
+    console.error(ex);
+    showErr(err, 'مش عارف أحفظ: ' + ex.message);
+    btn.disabled = false;
+    btn.textContent = 'حفظ';
+  }
+}
+
+function showErr(el, msg) {
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+/* ================= الحساب ================= */
+$('passForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('passErr');
+  err.classList.add('hidden');
+  const a = $('np1').value;
+  const b = $('np2').value;
+  if (a.length < 6) return showErr(err, 'كلمة السر لازم ٦ حروف على الأقل');
+  if (a !== b) return showErr(err, 'كلمتين السر مش زي بعض');
+  try {
+    await changePassword(a);
+    $('np1').value = '';
+    $('np2').value = '';
+    toast('اتغيرت كلمة السر');
+  } catch (ex) {
+    showErr(err, ex.message);
+  }
+});
+
+/* ================= بدء ================= */
+boot();

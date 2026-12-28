@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إتمام الطلب — AURA</title>
+<meta name="theme-color" content="#062730">
+<meta name="robots" content="noindex">
+<link rel="icon" href="./assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="./assets/app.css">
+</head>
+<body>
+<div id="head"></div>
+
+<main class="wrap" style="padding:20px 16px 40px">
+  <h1 style="font-size:22px">إتمام الطلب</h1>
+  <div id="empty" class="notice hidden">السلة فاضية. <a href="./index.html#products">اختار ساعة</a> الأول.</div>
+
+  <div id="checkout" class="hidden">
+    <div class="row-2" style="align-items:start;gap:22px;grid-template-columns:1fr">
+      <form id="form" class="panel" style="margin:0" novalidate>
+        <h3 style="font-size:16px;margin-bottom:14px">بيانات التوصيل</h3>
+        <div class="field">
+          <label for="name">الاسم</label>
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="اسمك بالكامل" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="phone">رقم الموبايل <span class="hint">— عشان نكلمك على الأوردر</span></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="20" required>
+        </div>
+        <div class="field">
+          <label for="address">العنوان</label>
+          <textarea id="address" name="address" placeholder="المحافظة، المدينة، الشارع، رقم العمارة، الدور، وأي علامة تسهّل الوصول" maxlength="400" required></textarea>
+        </div>
+        <div class="field">
+          <label for="note">ملاحظة <span class="hint">— اختياري</span></label>
+          <textarea id="note" name="note" placeholder="مثلاً: كلمني قبل ما توصل" maxlength="500"></textarea>
+        </div>
+
+        <h3 style="font-size:16px;margin:18px 0 10px">طريقة الدفع</h3>
+        <div class="pay-options" id="pay">
+          <label class="pay-opt on" data-pay="cod">
+            <input type="radio" name="pay" value="cod" checked>
+            <span>
+              <span class="t">الدفع عند الاستلام</span>
+              <span class="d">تدفع كاش للمندوب لما الأوردر يوصلك.</span>
+            </span>
+          </label>
+          <label class="pay-opt" data-pay="transfer">
+            <input type="radio" name="pay" value="transfer">
+            <span>
+              <span class="t">تحويل إنستاباي / فودافون كاش</span>
+              <span class="d">
+                إنستاباي: <span class="copy-num" data-copy="01120299223"><b>01120299223</b> نسخ</span><br>
+                فودافون كاش: <span class="copy-num" data-copy="01043317924"><b>01043317924</b> نسخ</span>
+                <br>حوّل المبلغ وبعدها ابعت صورة التحويل على واتساب مع رقم الأوردر.
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div id="formErr" class="notice err hidden"></div>
+        <button class="btn wide" id="submit" type="submit" style="margin-top:16px">تأكيد الطلب</button>
+        <p class="small muted center" style="margin:10px 0 0">مش محتاج حساب. بياناتك بتوصل للمتجر بس.</p>
+      </form>
+
+      <aside class="summary" id="summary"></aside>
+    </div>
+  </div>
+
+  <div id="done" class="hidden">
+    <div class="panel center" style="padding:26px 18px">
+      <div style="font-size:40px">✓</div>
+      <h2 style="font-size:20px;margin:6px 0">وصلنا طلبك</h2>
+      <p class="muted">رقم الأوردر بتاعك:</p>
+      <div style="font-size:26px;font-weight:800;direction:ltr;letter-spacing:1px" id="orderCode">—</div>
+      <p class="muted" style="margin-top:10px">هنتواصل معاك على الرقم اللي كتبته لتأكيد الأوردر.</p>
+      <div id="payNote" class="notice" style="text-align:start"></div>
+      <a class="btn wa wide" id="waSend" target="_blank" rel="noopener" style="margin-top:6px">ابعت الأوردر على واتساب</a>
+      <a class="btn ghost wide" href="./index.html" style="margin-top:10px">رجوع للمتجر</a>
+    </div>
+  </div>
+</main>
+
+<div id="foot"></div>
+<script type="module" src="./assets/js/checkout.js"></script>
+</body>
+</html>

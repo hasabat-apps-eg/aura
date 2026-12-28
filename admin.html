@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة التحكم — AURA</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#062730">
+<link rel="icon" href="./assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="./assets/app.css">
+</head>
+<body class="admin-shell">
+
+<!-- شاشة الدخول -->
+<div id="login" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="panel" style="max-width:400px;width:100%;margin:0">
+    <div class="center" style="margin-bottom:18px">
+      <img src="./assets/img/logo.webp" alt="AURA" style="height:44px;margin:0 auto 8px">
+      <h1 style="font-size:18px;margin:0">لوحة تحكم المتجر</h1>
+      <p class="small muted" style="margin:4px 0 0">دخول صاحب البراند بس</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">الإيميل</label>
+        <input id="email" type="email" autocomplete="username" dir="ltr" required>
+      </div>
+      <div class="field">
+        <label for="pass">كلمة السر</label>
+        <input id="pass" type="password" autocomplete="current-password" dir="ltr" required>
+      </div>
+      <div id="loginErr" class="notice err hidden"></div>
+      <button class="btn wide" id="loginBtn" type="submit">دخول</button>
+    </form>
+    <p class="small muted center" style="margin-top:14px"><a href="./index.html">← رجوع للمتجر</a></p>
+  </div>
+</div>
+
+<!-- التطبيق -->
+<div id="app" class="hidden">
+  <div class="admin-top">
+    <div class="wrap">
+      <img src="./assets/img/logo.webp" alt="AURA">
+      <strong style="font-size:15px">لوحة التحكم</strong>
+      <div class="sp">
+        <a class="btn sm silver" href="./index.html" target="_blank" rel="noopener">المتجر</a>
+        <button class="btn sm ghost" id="logout" type="button" style="color:#fff;border-color:rgba(255,255,255,.5)">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="tabs">
+      <button data-tab="orders" class="on" type="button">الطلبات <span id="ordersCount"></span></button>
+      <button data-tab="products" type="button">المنتجات</button>
+      <button data-tab="account" type="button">الحساب</button>
+    </div>
+
+    <section id="tab-orders">
+      <div class="panel" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="statusFilter" style="width:auto">
+          <option value="">كل الطلبات</option>
+          <option value="new">جديد</option>
+          <option value="confirmed">تم التأكيد</option>
+          <option value="shipped">اتبعت</option>
+          <option value="delivered">اتسلّم</option>
+          <option value="cancelled">ملغي</option>
+        </select>
+        <button class="btn sm ghost" id="refreshOrders" type="button">تحديث</button>
+        <span class="small muted" id="ordersMeta"></span>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="tab-products" class="hidden">
+      <div class="panel" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn sm" id="newProduct" type="button">+ منتج جديد</button>
+        <span class="small muted" id="productsMeta"></span>
+      </div>
+      <div class="panel" id="productsList"></div>
+    </section>
+
+    <section id="tab-account" class="hidden">
+      <div class="panel">
+        <h3 style="font-size:16px">تغيير كلمة السر</h3>
+        <p class="small muted" id="accEmail"></p>
+        <form id="passForm" novalidate>
+          <div class="field">
+            <label for="np1">كلمة السر الجديدة</label>
+            <input id="np1" type="password" autocomplete="new-password" dir="ltr" minlength="6" required>
+          </div>
+          <div class="field">
+            <label for="np2">تأكيد كلمة السر</label>
+            <input id="np2" type="password" autocomplete="new-password" dir="ltr" minlength="6" required>
+          </div>
+          <div id="passErr" class="notice err hidden"></div>
+          <button class="btn" type="submit">حفظ</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:16px">أرقام التواصل المعروضة في المتجر</h3>
+        <p class="small muted" style="margin:0">واتساب / إنستاباي: <b class="ltr">01120299223</b> — فودافون كاش: <b class="ltr">01043317924</b> — إنستجرام وتيك توك: <b class="ltr">@aura_ah4</b></p>
+        <p class="small muted">لو الأرقام دي اتغيرت لازم تتعدل في ملف <code>assets/js/config.js</code> في الريبو.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="./assets/js/admin.js"></script>
+</body>
+</html>
