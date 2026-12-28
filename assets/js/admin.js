@@ -1,6 +1,6 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js';
-import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js';
-import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js';
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=3';
+import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=3';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const loginBox = $('login');

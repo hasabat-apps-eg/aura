@@ -1,6 +1,6 @@
 // طبقة صغيرة فوق REST API بتاع Supabase — من غير أي مكتبة خارجية
 // (الموقع بيحمّل أسرع على النت الضعيف من غير supabase-js)
-import { SUPABASE_URL, SUPABASE_KEY, BUCKET, applySettings } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, BUCKET, applySettings } from './config.js?v=3';
 
 const SESSION_KEY = 'aura_session_v1';
 

@@ -1,5 +1,5 @@
 // أدوات مشتركة: الأرقام، السلة، التواست، الهيدر/الفوتر
-import { BRAND, SUPABASE_URL, BUCKET } from './config.js';
+import { BRAND, SUPABASE_URL, BUCKET } from './config.js?v=3';
 
 export const money = (n) =>
   Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });

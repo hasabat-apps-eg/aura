@@ -1,9 +1,9 @@
-import { db, loadSettings } from './api.js';
-import { BRAND, catLabel } from './config.js';
+import { db, loadSettings } from './api.js?v=3';
+import { BRAND, catLabel } from './config.js?v=3';
 import {
   paintChrome, esc, money, imagesOf, discountPct, productQuery,
   addToCart, waLink, toast,
-} from './ui.js';
+} from './ui.js?v=3';
 
 paintChrome('shop');
 loadSettings().then(() => paintChrome('shop'));
