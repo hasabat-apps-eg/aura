@@ -67,7 +67,7 @@ function render(p) {
       <div class="p-price">
         <span class="price">${money(p.price)}<span class="cur">ج.م</span></span>
         ${p.old_price && p.old_price > p.price ? `<span class="old-price">${money(p.old_price)} ج.م</span>` : ''}
-        ${off ? `<span class="badge off" style="position:static">خصم ${off}٪</span>` : ''}
+        ${off ? `<span class="badge off" style="position:static">خصم <span dir="ltr">${off}%</span></span>` : ''}
       </div>
 
       ${p.is_sold_out
