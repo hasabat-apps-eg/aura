@@ -146,6 +146,10 @@ p { margin: 0 0 1em; }
 .btn.ghost:hover { border-color: var(--teal); background: rgba(0, 84, 108, .05); }
 .btn.wide { width: 100%; }
 .btn.sm { padding: 8px 15px; font-size: 13px; }
+.cat-order { display: flex; flex-direction: column; gap: 6px; max-width: 380px; }
+.cat-order .co-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 10px; background: var(--white); }
+.cat-order .co-name { flex: 1; font-size: 14px; }
+.cat-order .btn[disabled] { opacity: .35; }
 .btn.danger { background: transparent; color: var(--err); border-color: rgba(168, 69, 60, .35); }
 .btn.danger:hover { background: rgba(168, 69, 60, .07); color: var(--err); border-color: var(--err); }
 .btn.wa { background: transparent; color: var(--brown); border-color: var(--line-brown); }

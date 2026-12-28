@@ -11,7 +11,7 @@
 <link rel="preload" href="./assets/fonts/ibmplexsansarabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/elmessiri-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
-<link rel="stylesheet" href="./assets/app.css?v=9">
+<link rel="stylesheet" href="./assets/app.css?v=10">
 </head>
 <body class="admin-shell">
 
@@ -139,6 +139,10 @@
             <label for="s_ship">جملة الشحن / التوصيل</label>
             <input id="s_ship" maxlength="60" placeholder="الشحن لكل محافظات مصر">
           </div>
+          <div class="field">
+            <label>ترتيب الأقسام <span class="hint">— اللي فوق بيظهر الأول في المتجر</span></label>
+            <div id="catOrder" class="cat-order"></div>
+          </div>
           <div id="setErr" class="notice err hidden"></div>
           <div id="setOk" class="notice ok hidden"></div>
           <button class="btn" type="submit" id="setSave">حفظ الإعدادات</button>
@@ -176,6 +180,6 @@
 </div>
 
 <div id="toast"></div>
-<script type="module" src="./assets/js/admin.js?v=3"></script>
+<script type="module" src="./assets/js/admin.js?v=4"></script>
 </body>
 </html>

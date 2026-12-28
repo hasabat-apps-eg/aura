@@ -1,6 +1,6 @@
-import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=3';
-import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=3';
-import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=3';
+import { db, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=4';
+import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel } from './config.js?v=4';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const loginBox = $('login');
@@ -82,6 +82,39 @@ const SETTING_FIELDS = [
   ['shipping_note', 's_ship'],
 ];
 
+// ترتيب الأقسام: بنحفظه كنص واحد في settings.category_order
+let catOrder = CATEGORIES.map((c) => c.key);
+
+function renderCatOrder() {
+  const box = $('catOrder');
+  if (!box) return;
+  box.innerHTML = catOrder
+    .map(
+      (k, i) => `<div class="co-row">
+        <span class="co-name">${catLabel(k)}</span>
+        <button type="button" class="btn sm ghost" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="طلّع ${catLabel(k)}">↑</button>
+        <button type="button" class="btn sm ghost" data-down="${i}" ${i === catOrder.length - 1 ? 'disabled' : ''} aria-label="نزّل ${catLabel(k)}">↓</button>
+      </div>`
+    )
+    .join('');
+}
+
+if ($('catOrder')) {
+  $('catOrder').addEventListener('click', (e) => {
+    const up = e.target.closest('[data-up]');
+    const down = e.target.closest('[data-down]');
+    if (!up && !down) return;
+    const i = Number((up || down).dataset[up ? 'up' : 'down']);
+    const j = up ? i - 1 : i + 1;
+    if (j < 0 || j >= catOrder.length) return;
+    const tmp = catOrder[i];
+    catOrder[i] = catOrder[j];
+    catOrder[j] = tmp;
+    renderCatOrder();
+  });
+  renderCatOrder();
+}
+
 async function loadSettingsForm() {
   const err = $('setErr');
   err.classList.add('hidden');
@@ -90,6 +123,13 @@ async function loadSettingsForm() {
     const map = {};
     rows.forEach((r) => { map[r.key] = r.value; });
     SETTING_FIELDS.forEach(([key, id]) => { $(id).value = map[key] || ''; });
+    if (map.category_order) {
+      const keys = map.category_order.split(',').map((s) => s.trim()).filter(Boolean);
+      const known = CATEGORIES.map((c) => c.key);
+      catOrder = keys.filter((k) => known.includes(k));
+      known.forEach((k) => { if (!catOrder.includes(k)) catOrder.push(k); });
+      renderCatOrder();
+    }
   } catch (e) {
     err.textContent = 'مش عارف أجيب الإعدادات دلوقتي.';
     err.classList.remove('hidden');
@@ -130,6 +170,7 @@ $('setForm').addEventListener('submit', async (e) => {
       { key: 'instapay', value: ip || wa },
       { key: 'vodafone_cash', value: vc },
       { key: 'shipping_note', value: val('s_ship') },
+      { key: 'category_order', value: catOrder.join(',') },
     ]);
     ok.textContent = 'اتحفظت. اعمل تحديث لصفحة المتجر عشان تشوفها.';
     ok.classList.remove('hidden');

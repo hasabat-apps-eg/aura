@@ -37,6 +37,7 @@ export function applySettings(map) {
   if (digits(map.instapay)) BRAND.instapay = digits(map.instapay);
   if (digits(map.vodafone_cash)) BRAND.vodafone = digits(map.vodafone_cash);
   if (set(map.shipping_note)) BRAND.shippingNote = set(map.shipping_note);
+  if (set(map.category_order)) applyCategoryOrder(map.category_order);
 }
 
 // الأقسام: الترتيب هنا هو ترتيب ظهورها
@@ -48,6 +49,18 @@ export const CATEGORIES = [
 ];
 
 export const catLabel = (key) => (CATEGORIES.find((c) => c.key === key) || {}).label || '';
+
+// ترتيب الأقسام بييجي من اللوحة (settings.category_order = watches,bags,...)
+// أي قسم مش مذكور بيفضل في آخره، وأي قسم جديد في الكود مش بيتوه.
+export function applyCategoryOrder(orderStr) {
+  const keys = String(orderStr || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!keys.length) return;
+  const current = CATEGORIES.slice();
+  const ordered = keys.map((k) => current.find((c) => c.key === k)).filter(Boolean);
+  current.forEach((c) => { if (!keys.includes(c.key)) ordered.push(c); });
+  CATEGORIES.length = 0;
+  CATEGORIES.push(...ordered);
+}
 
 export const STATUS = {
   new: { label: 'جديد', cls: 'st-new' },

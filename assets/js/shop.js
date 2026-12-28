@@ -1,9 +1,9 @@
-import { db, loadSettings } from './api.js?v=3';
-import { BRAND, catLabel } from './config.js?v=3';
+import { db, loadSettings } from './api.js?v=4';
+import { BRAND, CATEGORIES, catLabel } from './config.js?v=4';
 import {
   paintChrome, esc, money, firstImage, discountPct, productQuery,
   waLink, toast,
-} from './ui.js?v=3';
+} from './ui.js?v=4';
 
 function paintContacts() {
   document.getElementById('contacts').innerHTML = `
@@ -21,7 +21,7 @@ function paintContacts() {
 paintChrome('shop');
 paintContacts();
 // الإعدادات بتوصل بعد أول رسم — بنعيد الرسم بيها عشان الأرقام والجملة يبقوا محدّثين
-loadSettings().then(() => { paintChrome('shop'); paintContacts(); });
+loadSettings().then(() => { paintChrome('shop'); paintContacts(); orderChips(); });
 
 const grid = document.getElementById('grid');
 const chips = document.getElementById('chips');
@@ -64,6 +64,17 @@ function render() {
 function select(cat) {
   current = cat;
   render();
+}
+
+// ترتيب الأقسام زي ما صاحب المتجر رتّبها من اللوحة
+function orderChips() {
+  const all = [...chips.querySelectorAll('.chip')];
+  const first = all.find((c) => !c.dataset.cat);
+  const rest = all.filter((c) => c.dataset.cat);
+  const order = CATEGORIES.map((c) => c.key);
+  rest.sort((a, b) => order.indexOf(a.dataset.cat) - order.indexOf(b.dataset.cat));
+  if (first) chips.appendChild(first);
+  rest.forEach((c) => chips.appendChild(c));
 }
 
 chips.addEventListener('click', (e) => {
