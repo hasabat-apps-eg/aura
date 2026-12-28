@@ -295,7 +295,8 @@ function renderPushState(d) {
     <span style="display:block">إذن الإشعارات في المتصفح: <b>${permText}</b></span>
     <span style="display:block">الجهاز ده متسجل للإشعارات: <b>${yes(!!d.sub)}</b></span>
     <span style="display:block">أجهزة مسجلة على السيرفر: <b>${d.serverCount === null ? '؟' : d.serverCount}</b></span>
-    <span style="display:block">خدمة الإشعارات في الصفحة: <b>${d.swActive ? 'شغالة ✓' : d.swScope ? 'مسجلة بس مش شغالة' : 'مش مسجلة ✗'}</b>${d.swScope ? ` <span class="small muted ltr">(${d.swScope})</span>` : ''}</span>
+    <span style="display:block">خدمة الإشعارات في الصفحة: <b>${d.swActive ? 'شغالة ✓' : d.swScope ? 'مسجلة بس مش شغالة' : 'مش مسجلة ✗'}</b></span>
+    ${d.swScope ? `<span class="small muted" dir="ltr" style="display:block;unicode-bidi:isolate;word-break:break-all;margin-top:2px">${d.swScope}</span>` : ''}
   `;
 
   if (!d.swSupported || !d.pushSupported || !d.notifSupported) {
