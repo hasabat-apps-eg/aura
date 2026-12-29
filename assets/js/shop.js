@@ -3,7 +3,7 @@ import { BRAND, CATEGORIES, catLabel } from './config.js?v=6';
 import {
   paintChrome, esc, money, firstImage, discountPct, productQuery,
   waLink, toast,
-} from './ui.js?v=9';
+} from './ui.js?v=10';
 
 function paintContacts() {
   document.getElementById('contacts').innerHTML = `

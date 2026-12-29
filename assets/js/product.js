@@ -3,7 +3,7 @@ import { BRAND, catLabel } from './config.js?v=6';
 import {
   paintChrome, esc, money, imagesOf, discountPct, productQuery,
   addToCart, waLink, toast,
-} from './ui.js?v=9';
+} from './ui.js?v=10';
 
 paintChrome('shop');
 loadSettings().then(() => paintChrome('shop'));
