@@ -3,7 +3,7 @@ import { BRAND, catLabel } from './config.js?v=6';
 import {
   paintChrome, esc, money, imagesOf, discountPct, productQuery,
   addToCart, waLink, toast,
-} from './ui.js?v=7';
+} from './ui.js?v=8';
 
 paintChrome('shop');
 loadSettings().then(() => paintChrome('shop'));
@@ -18,7 +18,7 @@ const errBox = document.getElementById('err');
 if (!id) {
   loading.classList.add('hidden');
   errBox.classList.remove('hidden');
-  errBox.textContent = 'مفيش منتج محدد. ارجع لكل الساعات.';
+  errBox.textContent = 'مفيش منتج محدد. ارجع لكل المنتجات.';
 } else {
   load();
 }

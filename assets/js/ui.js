@@ -83,7 +83,7 @@ export function footerHTML() {
       <div class="footer-grid">
         <div>
           <h4>${BRAND.name} — ${BRAND.tagline}</h4>
-          <p class="small" style="color:#b9d0d4;max-width:34ch">${BRAND.line}. ساعات وإكسسوارات وشنط ومحافظ بتصميم هادي وتفاصيل نضيفة. الأوردر بيوصلك لحد الباب.</p>
+          <p class="small" style="color:#b9d0d4;max-width:34ch"><span style="direction:ltr;unicode-bidi:isolate">${BRAND.line}</span>. ساعات وإكسسوارات وشنط ومحافظ بتصميم هادي وتفاصيل نضيفة. الأوردر بيوصلك لحد الباب.</p>
           <div class="footer-links">
             <a href="${BRAND.instagram}" target="_blank" rel="noopener">إنستجرام <span class="num">${BRAND.instagramHandle}</span></a>
             <a href="${BRAND.tiktok}" target="_blank" rel="noopener">تيك توك <span class="num">${BRAND.tiktokHandle}</span></a>

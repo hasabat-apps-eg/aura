@@ -1,6 +1,6 @@
 import { db, upsert, signIn, currentUser, signOut, changePassword, getSession, uploadImage, deleteImage, imageUrl, requestRecovery, setPasswordWithToken, emailFromToken, saveSettings } from './api.js?v=6';
 import { BRAND, STATUS, PAYMENT, CATEGORIES, catLabel, VAPID_PUBLIC_KEY, PUSH_FN_URL } from './config.js?v=6';
-import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=7';
+import { esc, money, toast, waLink, imagesOf, firstImage } from './ui.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const loginBox = $('login');
