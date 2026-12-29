@@ -109,7 +109,7 @@ export function footerHTML() {
       </div>
       <div class="footer-bottom">
         <span>© ${new Date().getFullYear()} ${BRAND.name}. كل الحقوق محفوظة.</span>
-        <span>الأرقام دي للتجربة والتطوير — الصور والأسعار نماذج</span>
+        <span class="ltr">${esc(BRAND.line)}</span>
       </div>
     </div>
   </footer>`;

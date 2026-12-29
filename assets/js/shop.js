@@ -3,7 +3,7 @@ import { BRAND, CATEGORIES, catLabel } from './config.js?v=6';
 import {
   paintChrome, esc, money, firstImage, discountPct, productQuery,
   waLink, toast,
-} from './ui.js?v=6';
+} from './ui.js?v=7';
 
 function paintContacts() {
   document.getElementById('contacts').innerHTML = `
@@ -16,6 +16,11 @@ function paintContacts() {
   <a class="contact-card" href="${waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن AURA')}" target="_blank" rel="noopener">
     <span class="ico">✆</span><b>واتساب</b><span>${BRAND.whatsappLocal}</span>
   </a>`;
+  const aw = document.getElementById('aboutWa');
+  if (aw) {
+    aw.href = waLink(BRAND.whatsapp, 'أهلاً، عايز أسأل عن AURA');
+    aw.textContent = BRAND.whatsappLocal;
+  }
 }
 
 paintChrome('shop');
